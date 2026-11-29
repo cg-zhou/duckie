@@ -1,6 +1,10 @@
 # Duckie 网站
 
-`duckie.cg-zhou.top` 的 Windows 桌面客户端下载站，使用 web-booster。桌面功能与下载位于首页。
+`duckie.cg-zhou.top` 的工具集网站，使用 web-booster。首页提供在线工具入口与 Windows 桌面客户端下载。
+
+- `/tools/pixel/`：图片色彩、尺寸、旋转与翻转调整，支持 PNG、JPG、WebP、ICO 导出。
+
+图片处理工具在浏览器本地运行，包含 ICO 图标导出，无服务端或账户依赖。原始代码位于 `tools/`，由 Vite 多页面构建生成独立入口，兼容 ESA 静态部署。
 
 ## 本地开发
 
@@ -28,7 +32,7 @@ npm run preview
 3. `esa.jsonc` 已配置项目名 `duckie`、`npm ci`、`npm run build` 和产物目录 `./dist`。
 4. 确认指定的 GitHub Release 已发布，再触发 ESA 部署。构建需要访问 GitHub 下载文件。
 5. 绑定 `duckie.cg-zhou.top`，根据控制台提示配置 DNS 和 HTTPS。
-6. 检查首页、ZIP 下载、校验文件和 404 页面；文件校验值应与 GitHub Release 一致。
+6. 检查首页、图片处理页面（含直接访问与刷新）、ZIP 下载、校验文件和 404 页面；文件校验值应与 GitHub Release 一致。
 
 无需 KV 或额外下载密钥。当前版随 Pages 分发，历史版本链接到 GitHub Releases。单文件不能超过 25 MB，构建脚本会检查。
 

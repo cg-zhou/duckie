@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8fafc"><title>图片处理 · Duckie</title>
+<meta name="description" content="调整图片色彩、尺寸和方向，导出 PNG、JPG、WebP 和 ICO。"><link rel="canonical" href="https://duckie.cg-zhou.top/tools/pixel/">
+<link rel="icon" type="image/svg+xml" href="/assets/duck.svg"></head>
+<body><div class="page-shell tools-shell"><header class="site-header"><a class="brand" href="/" aria-label="Duckie 首页"><img src="/assets/duck.svg" width="32" height="32" alt=""><span>Duckie<span class="brand-dot">.</span></span></a><nav aria-label="主导航"><a href="/#tools">在线工具</a><a href="/tools/pixel/" aria-current="page">图片处理</a><a href="/#desktop">下载桌面端</a></nav></header>      <main class="tool-page-content pixel-content">
+        <div class="tool-page-stage pixel-stage">
+          <header class="tool-page-hero pixel-hero"><h1>图片处理</h1><p>调整图片色彩、尺寸和方向，并导出为常用格式。</p></header>
+          <section id="edit-panel" class="tool-page-card pixel-card">
+            <wb-file-picker id="pixel-file-picker" size="sm" accept="image/*"
+              label="选择或拖入图片"
+              hint="支持 Ctrl+V 粘贴图片 · PNG · JPG · WebP · GIF · BMP"
+              change-label="点击此处更换图片"
+            ></wb-file-picker>
+            <div id="pixel-editor" class="pixel-editor" hidden>
+              <section class="pixel-preview-box" aria-label="图片预览"><span id="pixel-preview-empty" class="pixel-preview-empty">图片预览</span><canvas id="pixel-preview" hidden></canvas></section>
+              <div class="pixel-controls">
+                <section class="pixel-group">
+                  <h2>色彩调整</h2>
+                  <label class="pixel-range-row" for="pixel-hue"><span>色相</span><input id="pixel-hue" data-filter="hue" type="range" min="-180" max="180" value="0"><output id="pixel-hue-value">0</output></label>
+                  <label class="pixel-range-row" for="pixel-saturation"><span>饱和度</span><input id="pixel-saturation" data-filter="saturation" type="range" min="-100" max="100" value="0"><output id="pixel-saturation-value">0</output></label>
+                  <label class="pixel-range-row" for="pixel-brightness"><span>亮度</span><input id="pixel-brightness" data-filter="brightness" type="range" min="-100" max="100" value="0"><output id="pixel-brightness-value">0</output></label>
+                  <label class="pixel-range-row" for="pixel-contrast"><span>对比度</span><input id="pixel-contrast" data-filter="contrast" type="range" min="-100" max="100" value="0"><output id="pixel-contrast-value">0</output></label>
+                  <label class="pixel-check-row" for="pixel-grayscale"><span>灰阶</span><input id="pixel-grayscale" type="checkbox" role="switch"></label>
+                </section>
+                <section class="pixel-group">
+                  <h2>尺寸与方向</h2>
+                  <label class="pixel-range-row" for="pixel-padding"><span>边距</span><input id="pixel-padding" type="range" min="0" max="40" value="0"><output id="pixel-padding-value">0%</output></label>
+                  <div class="pixel-scale-heading"><span class="pixel-section-label">缩放比例</span><output id="pixel-dimensions" aria-live="polite">—</output></div>
+                  <div class="pixel-scale-grid" aria-label="缩放比例"><button type="button" data-scale="25">25%</button><button type="button" data-scale="50">50%</button><button type="button" data-scale="75">75%</button><button type="button" data-scale="100">100%</button><button type="button" data-scale="150">150%</button><button type="button" data-scale="200">200%</button></div>
+                  <span class="pixel-section-label pixel-transform-label">旋转与翻转</span>
+                  <div class="pixel-transform-actions"><button type="button" data-rotate="-90">左旋 90°</button><button type="button" data-rotate="90">右旋 90°</button><button type="button" data-flip="horizontal" aria-pressed="false">水平翻转</button><button type="button" data-flip="vertical" aria-pressed="false">垂直翻转</button></div>
+                  <button id="pixel-reset" class="pixel-reset" type="button">重置全部调整</button>
+                </section>
+              </div>
+            </div>
+            <div class="pixel-export"><div><span class="pixel-section-label">导出格式</span><p id="pixel-status" class="tool-page-status pixel-status" aria-live="polite"></p></div><div class="pixel-export-buttons"><wb-button data-export="png" variant="primary" disabled>导出 PNG</wb-button><wb-button data-export="jpg" disabled>导出 JPG</wb-button><wb-button data-export="webp" disabled>导出 WebP</wb-button><wb-button data-export="ico" disabled>导出 ICO</wb-button></div></div>
+          </section>
+          <dialog id="ico-dialog" class="pixel-dialog"><form method="dialog"><h2>选择 ICO 尺寸</h2><div class="ico-sizes"><label><input type="checkbox" value="16" checked> 16 × 16</label><label><input type="checkbox" value="32" checked> 32 × 32</label><label><input type="checkbox" value="48" checked> 48 × 48</label><label><input type="checkbox" value="64" checked> 64 × 64</label><label><input type="checkbox" value="128" checked> 128 × 128</label><label><input type="checkbox" value="256" checked> 256 × 256</label></div><p id="ico-status" role="status"></p><div class="dialog-actions"><button value="cancel">取消</button><button type="button" id="ico-download">导出 ICO</button></div></form></dialog>
+          <p class="tool-page-footnote pixel-footnote">图片仅在浏览器中处理，不会上传到服务器。GIF 仅处理首帧；JPG 中的透明区域显示为白色。</p>
+        </div>
+      </main></div>
+<script type="module" src="./main.js"></script></body></html>

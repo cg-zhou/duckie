@@ -15,7 +15,7 @@ for (const name of ['classic.png', 'windows-11.png']) {
 }
 await copyFile(path.join(repo, 'desktop/Duckie/EmbeddedResources/duck.svg'), path.join(output, 'assets/duck.svg'));
 await writeFile(path.join(output, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://duckie.cg-zhou.top/sitemap.xml\n');
-await writeFile(path.join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://duckie.cg-zhou.top/</loc></url></urlset>');
+await writeFile(path.join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://duckie.cg-zhou.top/</loc></url><url><loc>https://duckie.cg-zhou.top/tools/pixel/</loc></url></urlset>');
 
 if (process.argv.includes('--preview')) {
   await writeFile(path.join(output, 'release.json'), JSON.stringify({ available: false }));

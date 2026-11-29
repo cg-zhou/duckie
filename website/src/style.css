@@ -100,3 +100,23 @@
 #release-note {
   margin-bottom: 0;
 }
+
+.online-tools { margin-top: 48px; }
+#desktop { scroll-margin-top: 24px; }
+#desktop-title { margin: 0 0 16px; font-size: 2rem; }
+
+#tools-title { margin: 0 0 16px; font-size: 1.5rem; }
+.download-actions .desktop-download-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border-radius: var(--wb-radius-md);
+  background: var(--wb-primary);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.desktop-download-button:hover { opacity: .85; }
