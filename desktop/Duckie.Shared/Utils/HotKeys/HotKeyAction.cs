@@ -8,9 +8,10 @@ public class HotKeyAction
     public HotKeyAction(string id, LocKey nameKey, KeyModifiers modifiers, Keys key, Action action, bool noRepeat = false)
         : this(id, nameKey, new HotKeyBinding(modifiers, key), action, noRepeat) { }
 
-    public HotKeyAction(string id, LocKey nameKey, HotKeyBinding defaultBinding, Action action, bool noRepeat = false)
+    public HotKeyAction(string id, LocKey nameKey, HotKeyBinding defaultBinding, Action action, bool noRepeat = false, string displayName = null)
     {
         NameKey = nameKey;
+        _displayName = displayName;
         Id = id;
         DefaultBinding = defaultBinding;
         Action = action;
@@ -18,7 +19,8 @@ public class HotKeyAction
     }
 
     public LocKey NameKey { get; }
-    public string Name => NameKey.Text();
+    private readonly string _displayName;
+    public string Name => string.IsNullOrWhiteSpace(_displayName) ? NameKey.Text() : _displayName;
     public string Id { get; }
     public HotKeyBinding DefaultBinding { get; }
     public Action Action { get; }

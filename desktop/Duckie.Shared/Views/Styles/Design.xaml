@@ -13,6 +13,8 @@
     <SolidColorBrush x:Key="DesignBorderBrush" Color="#E5E7EB"/><!-- CSS: wb-card-border -->
     <SolidColorBrush x:Key="DesignInputBorderBrush" Color="#D5DDE7"/><!-- CSS: wb-button-border -->
     <SolidColorBrush x:Key="DesignHoverBrush" Color="#F1F5F9"/><!-- CSS: wb-disabled-bg -->
+    <SolidColorBrush x:Key="DesignSwitchTrackBrush" Color="#E2E8F0"/>
+    <SolidColorBrush x:Key="DesignSwitchBorderBrush" Color="#120F172A"/>
     <SolidColorBrush x:Key="DesignFocusBrush" Color="#64748B"/>
     <SolidColorBrush x:Key="DesignWarningBrush" Color="#B45309"/>
     <SolidColorBrush x:Key="DesignErrorBrush" Color="#DC2626"/>
@@ -353,9 +355,14 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <Border BorderBrush="Transparent" BorderThickness="2" CornerRadius="12" Padding="2" Background="Transparent">
-                        <Border x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{StaticResource DesignMutedBrush}"
+                        <Border x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{StaticResource DesignSwitchTrackBrush}"
+                                BorderBrush="{StaticResource DesignSwitchBorderBrush}" BorderThickness="1"
                                 HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Ellipse x:Name="Thumb" Width="14" Height="14" Margin="3,0" HorizontalAlignment="Left" Fill="White"/>
+                            <Ellipse x:Name="Thumb" Width="16" Height="16" Margin="1,0" HorizontalAlignment="Left" Fill="White">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect Color="#0F172A" Opacity="0.14" BlurRadius="6" ShadowDepth="2" Direction="270"/>
+                                </Ellipse.Effect>
+                            </Ellipse>
                         </Border>
                     </Border>
                     <ControlTemplate.Triggers>

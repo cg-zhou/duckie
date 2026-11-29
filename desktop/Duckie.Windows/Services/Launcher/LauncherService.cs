@@ -12,7 +12,7 @@ public class LauncherService : IHotKeyService
     public IEnumerable<HotKeyAction> Register() => (UserConfigService.Get().Launchers ?? []).Select(CreateAction);
     public static HotKeyAction CreateAction(LauncherConfig item) => new(
         "launcher." + item.Id, LocKey.HotKey_LaunchTarget, new HotKeyBinding(),
-        () => { try { Launch(item.Id); } catch (Exception ex) { UiUtils.Warning(ex.Message, LocKey.Launcher_LaunchFailed.Text()); } }, true);
+        () => { try { Launch(item.Id); } catch (Exception ex) { UiUtils.Warning(ex.Message, LocKey.Launcher_LaunchFailed.Text()); } }, true, displayName: item.Name);
     public static void Launch(string id)
     {
         var item = (UserConfigService.Get().Launchers ?? []).FirstOrDefault(x => x.Id == id)
