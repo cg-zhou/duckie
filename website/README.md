@@ -6,6 +6,18 @@
 
 图片处理工具在浏览器本地运行，包含 ICO 图标导出，无服务端或账户依赖。原始代码位于 `tools/`，由 Vite 多页面构建生成独立入口，兼容 ESA 静态部署。
 
+首页上方保留 Windows 桌面客户端下载，下方为在线工具入口。图标制作与图片处理共用一个入口，不再提供独立图标页面。
+
+## 目录
+
+| 路径 | 内容 |
+| --- | --- |
+| `index.html`、`src/` | 首页、下载逻辑与共享样式 |
+| `tools/pixel/` | 图片处理页面、编辑与导出逻辑 |
+| `scripts/prepare.mjs` | 生成素材、站点地图并校验桌面下载文件 |
+| `release.json` | 网站提供的桌面下载版本 |
+| `vite.config.js` | 首页、图片处理及 404 多页面构建入口 |
+
 ## 本地开发
 
 需要 Node.js 22.12+：在本目录运行 `npm ci`、`npm run dev`。开发预览不下载 ZIP，下载按钮指向 GitHub Releases。
@@ -18,7 +30,7 @@ Release 尚未发布时，在仓库根目录运行 `./scripts/package-release.ps
 
 ```powershell
 cd website
-$env:DUCKIE_RELEASE_DIR = (Resolve-Path ../artifacts/release/0.9.2).Path
+$env:DUCKIE_RELEASE_DIR = (Resolve-Path ../artifacts/release/0.11.0).Path
 npm run build
 npm run preview
 ```
@@ -41,5 +53,7 @@ npm run preview
 ## 后续版本
 
 先发布桌面 Release，再更新本目录 `release.json` 并推送，触发 ESA 构建。首次接入 ESA 也应在 Release 发布后进行。
+
+仅修改网页工具或网站文案时，无需更新桌面 `VERSION`、发布桌面标签或修改 `release.json`。按现有 ESA 配置构建部署即可，下载仍使用已选择的桌面版本。
 
 建议对版本化 `/downloads/` 使用长缓存，对 HTML 和 `/release.json` 使用短缓存；不要覆盖已发布版本的 ZIP。

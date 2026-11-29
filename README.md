@@ -2,7 +2,15 @@
 
 [中文](./README.zh-CN.md) · [Roadmap](./ROADMAP.md)
 
-A small Windows toolbox for context menu switching, PAC management and quick launch.
+A small toolbox for the browser and Windows desktop. The website offers local image processing; the Windows app provides context menu switching, PAC management, volume controls and quick launch.
+
+## Online tools
+
+Open [Image processing](https://duckie.cg-zhou.top/tools/pixel/) to adjust colors, resize, rotate or flip images, and export PNG, JPG, WebP or multi-size ICO files. Icon export is part of the image tool.
+
+Images stay in the browser. No upload, account or installation is required.
+
+## Windows desktop
 
 - Compare menu previews and click to select a style.
 - Confirm before restarting File Explorer; restore system defaults at any time.
@@ -31,7 +39,7 @@ dotnet build desktop/Duckie/Duckie.csproj -c Release
 | Directory | Contents |
 | --- | --- |
 | `desktop/` | WPF application, shared components, MSIX packaging |
-| `website/` | web-booster product website and ESA Pages configuration |
+| `website/` | Browser tools, desktop downloads and ESA Pages configuration, using web-booster |
 | `assets/` | Shared screenshots |
 | `scripts/` | Portable packaging |
 
@@ -39,6 +47,6 @@ dotnet build desktop/Duckie/Duckie.csproj -c Release
 
 Push a `vMAJOR.MINOR.PATCH` tag matching `VERSION`, with a matching entry in [`CHANGELOG.md`](./CHANGELOG.md). GitHub Actions publishes the portable release using its built-in token. Manual workflow runs only build an artifact.
 
-After release files exist, update `website/release.json` and deploy the site. The build verifies the exact release binary before hosting it. See the [ESA deployment guide](./website/README.md).
+After release files exist, update `website/release.json` and deploy the site. The build verifies the exact release binary before hosting it. Website-only changes do not require a new desktop release; keep the selected download version unchanged. See the [website development and ESA deployment guide](./website/README.md).
 
 The Microsoft Store workflow is retained; Store submission is manual so portable tags do not also publish Store updates.

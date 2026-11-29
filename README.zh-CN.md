@@ -2,7 +2,15 @@
 
 [English](./README.md) · [路线图](./ROADMAP.md)
 
-一个轻巧的 Windows 工具箱，提供右键菜单切换、PAC 管理和快捷启动。
+一个干净实用的网页与 Windows 桌面工具集。网页端提供本地图片处理，桌面端提供右键菜单切换、PAC 管理、音量控制和快捷启动。
+
+## 在线工具
+
+打开[图片处理](https://duckie.cg-zhou.top/tools/pixel/)，即可调整色彩、缩放、旋转、翻转和边距，导出 PNG、JPG、WebP 或多尺寸 ICO。图标导出已合并在图片处理内。
+
+图片仅在浏览器中处理，不上传服务器，无需账户或安装。
+
+## Windows 桌面端
 
 - 对比经典与 Windows 11 菜单，点击图片选择。
 - 切换前确认，操作会重启资源管理器；可恢复系统默认。
@@ -31,7 +39,7 @@ dotnet build desktop/Duckie/Duckie.csproj -c Release
 | 目录 | 内容 |
 | --- | --- |
 | `desktop/` | WPF 程序、公共组件和 MSIX 打包 |
-| `website/` | web-booster 产品网站与 ESA 配置 |
+| `website/` | 在线工具、桌面下载与 ESA 配置，使用 web-booster |
 | `assets/` | 共享截图 |
 | `scripts/` | 便携发布脚本 |
 
@@ -69,5 +77,7 @@ Web-z11g 工具、Duckie 网站和 Duckie 桌面端逐步采用同一套语义�
 2. 提交代码，推送与版本一致的标签，如 `v0.9.2`。
 3. `portable-release.yml` 构建文件并创建 GitHub Release，使用内置 `GITHUB_TOKEN`，无需额外密钥。手动执行仅生成 Artifact。
 4. Release 文件就绪后更新网站 `release.json` 并部署，见 [ESA 部署说明](./website/README.md)。
+
+仅修改网站时，无需发布新的桌面版本；保留 `website/release.json` 中选择的下载版本，网站构建仍会验证并打包该版本。
 
 原 Microsoft Store 工作流保留，但普通版本标签不再自动提交商店。商店发布改为手动执行并选择提交，继续使用原 Partner Center Secrets。
