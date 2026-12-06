@@ -23,7 +23,7 @@ Requires Windows 11 and .NET Framework 4.8. Actual menu behavior depends on the 
 
 Download the ZIP from the [Duckie website](https://duckie.cg-zhou.top), extract it and run `Duckie.exe`. Checksums and historical versions are available in [GitHub Releases](https://github.com/cg-zhou/duckie/releases).
 
-The current download, v0.11.0, includes context menu switching, PAC management, volume controls and quick launch. See the [roadmap](./ROADMAP.md).
+The current download, v0.12.0, includes context menu switching, PAC management, volume controls, quick launch and in-app updates. See the [roadmap](./ROADMAP.md).
 
 Starting with v0.12.0, **About → Check for updates** checks and downloads from the official website, with size, SHA-256 and executable version checks. Installation requires confirmation and uses a temporary copy of the running EXE; the distributed ZIP still contains only `Duckie.exe`. The helper restores the previous executable if the new process does not acknowledge startup within 45 seconds. Temporary update files are cleaned on later launches after two days. Store installations open Store updates instead. Manual download remains available if checking or installation fails.
 
