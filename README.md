@@ -35,11 +35,13 @@ On Windows, install the .NET Framework 4.8 targeting pack. Open `desktop/Duckie.
 
 ```powershell
 dotnet build desktop/Duckie/Duckie.csproj -c Release
-dotnet run --project tests/Duckie.UpdateTests -- desktop/Duckie/bin/Release/net480/Duckie.exe
+dotnet test desktop/Duckie.Tests/Duckie.Tests.csproj -c Release --filter "Category!=Online"
 ./scripts/package-release.ps1
 ```
 
 `VERSION` supplies the desktop version. Packaging produces a ZIP containing only `Duckie.exe`, plus separate `SHA256SUMS.txt` and `release.json` files in `artifacts/release/<version>/`.
+
+`desktop/Duckie.Tests` uses xUnit v3 and Shouldly and is included in `Duckie.slnx`. Tests reference the desktop project directly. File tests use isolated temporary directories; the startup acknowledgement test launches the test executable as a child without opening the application UI. Online tests are explicit and skipped by default. To check the live website and download, run `dotnet run --project desktop/Duckie.Tests -c Release -- -explicit only -trait "Category=Online"`.
 
 | Directory | Contents |
 | --- | --- |

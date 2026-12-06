@@ -31,10 +31,17 @@ Windows 上安装 .NET Framework 4.8 目标包；Visual Studio 需安装“.NET 
 
 ```powershell
 dotnet build desktop/Duckie/Duckie.csproj -c Release
+dotnet test desktop/Duckie.Tests/Duckie.Tests.csproj -c Release --filter "Category!=Online"
 ./scripts/package-release.ps1
 ```
 
 `VERSION` 是桌面版本来源。便携包输出到 `artifacts/release/<版本>/`，包含 ZIP（包内仅 Duckie.exe）、`SHA256SUMS.txt` 和 `release.json`。
+
+测试项目位于 `desktop/Duckie.Tests`，已加入 `Duckie.slnx`，使用 xUnit v3 和 Shouldly，通过项目引用测试正式代码。文件测试使用独立临时目录；进程确认测试运行测试程序的子进程，不打开应用界面。联网测试默认跳过，需要验证官网检查和下载时，显式运行：
+
+```powershell
+dotnet run --project desktop/Duckie.Tests -c Release -- -explicit only -trait "Category=Online"
+```
 
 | 目录 | 内容 |
 | --- | --- |

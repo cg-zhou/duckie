@@ -26,7 +26,7 @@ jobs:
         run: ./scripts/package-release.ps1
       - name: Verify update replacement and archive validation
         shell: pwsh
-        run: dotnet run --project tests/Duckie.UpdateTests -- desktop/Duckie/bin/Release/net480/Duckie.exe
+        run: dotnet test desktop/Duckie.Tests/Duckie.Tests.csproj -c Release --filter "Category!=Online"
       - uses: actions/upload-artifact@v4
         with:
           name: duckie-portable

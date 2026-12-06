@@ -17,4 +17,5 @@
   <Project Path="Duckie.Shared/Duckie.Shared.csproj" />
   <Project Path="Duckie.Windows/Duckie.Windows.csproj" />
   <Project Path="Duckie/Duckie.csproj" />
+  <Project Path="Duckie.Tests/Duckie.Tests.csproj" />
 </Solution>

@@ -1,0 +1,28 @@
+name: Test Duckie desktop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - 'VERSION'
+      - '.github/workflows/desktop-tests.yml'
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - 'VERSION'
+      - '.github/workflows/desktop-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Run offline unit and integration tests
+        run: dotnet test desktop/Duckie.Tests/Duckie.Tests.csproj -c Release --filter "Category!=Online"
