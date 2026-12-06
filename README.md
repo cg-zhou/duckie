@@ -25,12 +25,17 @@ Download the ZIP from the [Duckie website](https://duckie.cg-zhou.top), extract 
 
 The current download, v0.11.0, includes context menu switching, PAC management, volume controls and quick launch. See the [roadmap](./ROADMAP.md).
 
+Starting with v0.12.0, **About → Check for updates** checks and downloads from the official website, with size, SHA-256 and executable version checks. Installation requires confirmation and uses a temporary copy of the running EXE; the distributed ZIP still contains only `Duckie.exe`. The helper restores the previous executable if the new process does not acknowledge startup within 45 seconds. Temporary update files are cleaned on later launches after two days. Store installations open Store updates instead. Manual download remains available if checking or installation fails.
+
+The website's selected release is the update source. Publish the portable release first, then update `website/release.json` and deploy the website. New releases must retain the startup acknowledgement protocol in `UpdateService`; otherwise the previous updater will roll them back. SHA-256 checks detect corrupted downloads; release authenticity currently relies on HTTPS and control of the official website.
+
 ## Development
 
 On Windows, install the .NET Framework 4.8 targeting pack. Open `desktop/Duckie.slnx` in Visual Studio with the .NET desktop workload, or build:
 
 ```powershell
 dotnet build desktop/Duckie/Duckie.csproj -c Release
+dotnet run --project tests/Duckie.UpdateTests -- desktop/Duckie/bin/Release/net480/Duckie.exe
 ./scripts/package-release.ps1
 ```
 

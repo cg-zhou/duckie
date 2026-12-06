@@ -24,6 +24,11 @@
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="{loc:Localize AppDescription}" Style="{StaticResource DesignText}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button x:Name="UpdateButton" Style="{StaticResource DesignQuietButton}" Click="Update_Click"/>
+                        <Button x:Name="CancelUpdateButton" Visibility="Collapsed" Style="{StaticResource DesignQuietButton}" Click="CancelUpdate_Click"/>
+                    </StackPanel>
+                    <TextBlock x:Name="UpdateStatus" Style="{StaticResource DesignDescription}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                     <WrapPanel Margin="-2,16,0,0">
                         <Button x:Name="WebsiteLink" Content="{loc:Localize About_Website}" Style="{StaticResource DesignQuietButton}"
                                 Tag="https://duckie.cg-zhou.top" ToolTip="https://duckie.cg-zhou.top" Click="OpenLink_Click"/>

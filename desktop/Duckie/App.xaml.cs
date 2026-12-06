@@ -21,6 +21,11 @@ public partial class App : Application
 
     private void Application_Startup(object sender, StartupEventArgs e)
     {
+        if (UpdateService.RunHelper(e.Args))
+        {
+            Shutdown();
+            return;
+        }
         singleInstance = new SingleInstanceService(() =>
         {
             if (!Dispatcher.HasShutdownStarted)
@@ -58,6 +63,8 @@ public partial class App : Application
             // 正常显示主窗口
             mainWindow.Show();
         }
+        UpdateService.SignalReady(e.Args);
+        _ = Task.Run(UpdateService.Cleanup);
     }
 
     private void Application_Exit(object sender, ExitEventArgs e)
