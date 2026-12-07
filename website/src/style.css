@@ -101,12 +101,29 @@
   margin-bottom: 0;
 }
 
-.online-tools { margin-top: 48px; }
+.home-intro { padding: 0; }
+.eyebrow, .feature-label { color: #817055; font-size: .72rem; font-weight: 700; letter-spacing: .12em; }
+.home-intro h1 { margin: 8px 0; font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.2; color: #202a30; }
+.home-lead { margin: 0; color: #66737a; font-size: 1rem; line-height: 1.6; }
+.eyebrow { margin: 0; }
+.feature-section { padding: clamp(24px, 5vw, 40px); border: 1px solid #e5e8e6; border-radius: 20px; background: #fff; }
+.online-tools { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px; margin: 24px 0 20px; background: #fff9e9; border-color: #f1e7cd; scroll-margin-top: 24px; }
+.desktop-layout { align-items: center; }
+.feature-label { margin: 0 0 18px; }
+.feature-copy .desktop-intro, .desktop-download .desktop-intro { max-width: 32ch; color: #647077; }
+.feature-note { margin: 16px 0 0; color: #827b6d; font-size: .8rem; }
+.image-illustration { position: relative; padding: 20px; }
+.image-frame { position: relative; height: 145px; overflow: hidden; border: 8px solid #fff; border-radius: 14px; background: #e2eee9; box-shadow: 0 12px 28px #8a7c5920; }
+.image-sun { position: absolute; width: 31px; height: 31px; top: 22px; right: 30px; border-radius: 50%; background: #e9bc60; }
+.image-hills { position: absolute; width: 160%; height: 130px; left: -25%; top: 92px; border-radius: 50% 50% 0 0; background: #86b4a0; transform: rotate(-8deg); }
+.format-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
+.format-tags span { padding: 4px 8px; border-radius: 6px; background: #fff; color: #827357; font-size: .65rem; font-weight: 700; }
+@media (max-width: 540px) { .online-tools { grid-template-columns: 1fr; } .image-illustration { padding: 0 12px; } .image-frame { height: 110px; } }
 #desktop { scroll-margin-top: 24px; }
-#desktop-title { margin: 0 0 16px; font-size: 2rem; }
+#desktop-title { margin: 0 0 16px; font-size: 1.7rem; }
 
-#tools-title { margin: 0 0 16px; font-size: 1.5rem; }
-.download-actions .desktop-download-button {
+#tools-title { margin: 0 0 16px; font-size: 1.7rem; }
+.primary-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -118,5 +135,8 @@
   color: #fff;
   font-weight: 600;
   text-decoration: none;
+  transition: transform .15s ease, opacity .15s ease;
 }
-.desktop-download-button:hover { opacity: .85; }
+.primary-action:hover { opacity: .9; transform: translateY(-1px); }
+.primary-action:active { transform: translateY(0); }
+.download-actions a.primary-action { text-decoration: none; }

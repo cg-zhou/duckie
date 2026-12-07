@@ -18,25 +18,41 @@
     <header class="site-header">
       <a class="brand" href="/" aria-label="Duckie 首页"><img src="/assets/duck.svg" width="32" height="32" alt=""><span>Duckie<span class="brand-dot">.</span></span></a>
       <nav aria-label="主导航">
-        <a href="#tools">在线工具</a>
-        <a href="#desktop">下载桌面端</a>
+        <a href="#tools">网页工具</a>
+        <a href="#desktop">Windows 版</a>
         <a href="https://github.com/cg-zhou/duckie">GitHub</a>
       </nav>
     </header>
     <main>
-      <div id="desktop" class="desktop-layout">
+      <section class="home-intro" aria-labelledby="home-title">
+        <p class="eyebrow">DUCKIE TOOLKIT</p>
+        <h1 id="home-title">让日常操作，简单一点</h1>
+        <p class="home-lead">一些常用的小工具</p>
+      </section>
+      <section id="tools" class="feature-section online-tools" aria-labelledby="tools-title">
+        <div class="feature-copy">
+        <p class="feature-label">网页工具 · 即开即用</p>
+        <h2 id="tools-title">图片处理</h2>
+        <p class="desktop-intro">调整色彩、尺寸和方向，导出常用图片格式或 ICO 图标</p>
+        <a class="primary-action" href="/tools/pixel/">打开工具</a>
+        <p class="feature-note">图片在浏览器本地处理</p>
+        </div>
+        <div class="image-illustration" aria-hidden="true"><div class="image-frame"><div class="image-sun"></div><div class="image-hills"></div></div><div class="format-tags"><span>PNG</span><span>JPG</span><span>WEBP</span><span>ICO</span></div></div>
+      </section>
+      <div id="desktop" class="feature-section desktop-layout">
       <section class="desktop-download" aria-labelledby="desktop-title">
-        <h1 id="desktop-title">Duckie Windows 桌面端</h1>
-        <p class="desktop-intro">在经典菜单和系统默认菜单之间切换。</p>
+        <p class="feature-label">WINDOWS · 桌面工具</p>
+        <h2 id="desktop-title">Duckie Windows 版</h2>
+        <p class="desktop-intro">右键菜单、PAC、音量与快捷启动</p>
         <div class="download-actions">
-          <a id="download" class="desktop-download-button" href="https://github.com/cg-zhou/duckie/releases">下载 Windows 版（GitHub）</a>
+          <a id="download" class="primary-action" href="https://github.com/cg-zhou/duckie/releases">下载 Windows 版（GitHub）</a>
           <a id="release-history" href="https://github.com/cg-zhou/duckie/releases" hidden>版本记录</a>
         </div>
         <p class="desktop-meta" id="release-note" hidden></p>
         <p class="desktop-meta">Windows 11 · .NET Framework 4.8</p>
         <details class="integrity" id="integrity" hidden>
           <summary>SHA-256 校验</summary>
-          <p class="desktop-meta">当前便携版未签名，可用下方校验值核对 ZIP 文件。</p>
+          <p class="desktop-meta">当前便携版未签名，可用下方校验值核对 ZIP 文件</p>
           <code id="checksum"></code>
           <div class="download-actions">
             <wb-button id="copy-checksum" size="sm">复制校验值</wb-button>
@@ -45,7 +61,7 @@
           <span id="copy-status" role="status" class="sr-only"></span>
         </details>
       </section>
-      <section aria-label="菜单预览">
+      <section aria-label="右键菜单功能预览">
         <div class="menu-pair">
           <figure>
             <figcaption>经典菜单</figcaption>
@@ -58,13 +74,6 @@
         </div>
       </section>
     </div>
-      <section id="tools" class="online-tools" aria-labelledby="tools-title">
-        <h2 id="tools-title">在线工具</h2>
-        <p class="desktop-intro">打开即用，图片在浏览器本地处理。</p>
-        <ul class="tool-list">
-          <li><a href="/tools/pixel/"><strong>图片处理</strong><span>调整色彩、缩放、旋转与翻转，导出 PNG、JPG、WebP 或 ICO。</span></a></li>
-        </ul>
-      </section>
     </main>
   </div>
   <script type="module" src="/src/main.js"></script>
