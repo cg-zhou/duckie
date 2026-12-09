@@ -27,7 +27,7 @@ The current download, v0.12.0, includes context menu switching, PAC management, 
 
 Starting with v0.12.0, **About → Check for updates** checks and downloads from the official website, with size, SHA-256 and executable version checks. Installation requires confirmation and uses a temporary copy of the running EXE; the distributed ZIP still contains only `Duckie.exe`. The helper restores the previous executable if the new process does not acknowledge startup within 45 seconds. Temporary update files are cleaned on later launches after two days. Store installations open Store updates instead. Manual download remains available if checking or installation fails.
 
-The website's selected release is the update source. Publish the portable release first, then update `website/release.json` and deploy the website. New releases must retain the startup acknowledgement protocol in `UpdateService`; otherwise the previous updater will roll them back. SHA-256 checks detect corrupted downloads; release authenticity currently relies on HTTPS and control of the official website.
+The website's selected release is the update source. The portable release workflow updates `website/release.json` after publishing, triggering the configured website deployment. New releases must retain the startup acknowledgement protocol in `UpdateService`; otherwise the previous updater will roll them back. SHA-256 checks detect corrupted downloads; release authenticity currently relies on HTTPS and control of the official website.
 
 ## Development
 
@@ -54,6 +54,6 @@ dotnet test desktop/Duckie.Tests/Duckie.Tests.csproj -c Release --filter "Catego
 
 Push a `vMAJOR.MINOR.PATCH` tag matching `VERSION`, with a matching entry in [`CHANGELOG.md`](./CHANGELOG.md). GitHub Actions publishes the portable release using its built-in token. Manual workflow runs only build an artifact.
 
-After release files exist, update `website/release.json` and deploy the site. The build verifies the exact release binary before hosting it. Website-only changes do not require a new desktop release; keep the selected download version unchanged. See the [website development and ESA deployment guide](./website/README.md).
+After the release succeeds, the workflow updates `website/release.json` on `main`, triggering the configured ESA deployment. The site build verifies the exact release binary before hosting it. Website-only changes do not require a new desktop release; keep the selected download version unchanged. See the [website development and ESA deployment guide](./website/README.md).
 
 The Microsoft Store workflow is retained; Store submission is manual so portable tags do not also publish Store updates.

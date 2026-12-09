@@ -83,7 +83,7 @@ Web-z11g 工具、Duckie 网站和 Duckie 桌面端逐步采用同一套语义�
 1. 更新 `VERSION`，在 [`CHANGELOG.md`](./CHANGELOG.md) 顶部补充简短更新记录；需要维护商店包时同步更新 manifest 版本。
 2. 提交代码，推送与版本一致的标签，如 `v0.9.2`。
 3. `portable-release.yml` 构建文件并创建 GitHub Release，使用内置 `GITHUB_TOKEN`，无需额外密钥。手动执行仅生成 Artifact。
-4. Release 文件就绪后更新网站 `release.json` 并部署，见 [ESA 部署说明](./website/README.md)。
+4. Release 发布成功后，工作流自动更新网站 `release.json`，推送到 `main` 并触发已配置的 ESA 部署，见 [ESA 部署说明](./website/README.md)。
 
 仅修改网站时，无需发布新的桌面版本；保留 `website/release.json` 中选择的下载版本，网站构建仍会验证并打包该版本。
 

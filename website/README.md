@@ -52,7 +52,7 @@ npm run preview
 
 ## 后续版本
 
-先发布桌面 Release，再更新本目录 `release.json` 并推送，触发 ESA 构建。首次接入 ESA 也应在 Release 发布后进行。
+桌面 Release 发布成功后，工作流会自动更新本目录的 `release.json` 并推送到 `main`，触发已配置的 ESA 构建。若 `main` 已选择其他桌面版本，工作流会跳过更新，避免旧版本覆盖新版本。首次接入 ESA 仍应在 Release 发布后进行。
 
 仅修改网页工具或网站文案时，无需更新桌面 `VERSION`、发布桌面标签或修改 `release.json`。按现有 ESA 配置构建部署即可，下载仍使用已选择的桌面版本。
 

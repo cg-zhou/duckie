@@ -56,3 +56,38 @@ jobs:
           gh release create "$GITHUB_REF_NAME" release/*/*.zip release/*/SHA256SUMS.txt release/*/release.json \
             --verify-tag --title "Duckie $GITHUB_REF_NAME" \
             --notes-file "$RUNNER_TEMP/release-notes.md" --latest
+
+  select-website-release:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Select released version for website deployment
+        env:
+          RELEASE_VERSION: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            version="${RELEASE_VERSION#v}"
+            if [ "$(tr -d '\r\n' < VERSION)" != "$version" ]; then
+              echo "main selects another desktop version; leaving website selection unchanged."
+              exit 0
+            fi
+            node -e 'const fs = require("fs"); const p = "website/release.json"; const data = JSON.parse(fs.readFileSync(p, "utf8")); data.version = process.env.RELEASE_VERSION.slice(1); fs.writeFileSync(p, JSON.stringify(data, null, 2) + "\n");'
+            if git diff --quiet -- website/release.json; then
+              echo "Website already selects $version."
+              exit 0
+            fi
+            git add website/release.json
+            git commit -m "Select v$version for official website downloads"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          echo "Could not update website selection after three attempts." >&2
+          exit 1
