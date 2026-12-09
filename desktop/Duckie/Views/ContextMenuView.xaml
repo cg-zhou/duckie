@@ -27,10 +27,9 @@
                                     </DockPanel>
                                 </Border>
                                 <Border Margin="8,0,8,12">
-                                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                                                  Focusable="False" HorizontalContentAlignment="Center">
+                                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center">
                                         <ContentPresenter HorizontalAlignment="Center"/>
-                                    </ScrollViewer>
+                                    </Viewbox>
                                 </Border>
                             </StackPanel>
                         </Border>
