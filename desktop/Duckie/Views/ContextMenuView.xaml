@@ -27,9 +27,10 @@
                                     </DockPanel>
                                 </Border>
                                 <Border Margin="8,0,8,12">
-                                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center">
+                                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                                  Focusable="False" HorizontalContentAlignment="Center">
                                         <ContentPresenter HorizontalAlignment="Center"/>
-                                    </Viewbox>
+                                    </ScrollViewer>
                                 </Border>
                             </StackPanel>
                         </Border>
@@ -54,7 +55,7 @@
         </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-        <StackPanel Style="{StaticResource DesignPage}" MinWidth="552">
+        <StackPanel Style="{StaticResource DesignPage}" MinWidth="584">
             <StackPanel Margin="0,0,0,24">
                 <TextBlock Text="{loc:Localize Nav_ContextMenu}">
                     <TextBlock.Style>
@@ -69,8 +70,8 @@
                        Foreground="{StaticResource DesignErrorBrush}" Margin="0,0,0,16"/>
             <Grid x:Name="PreviewPanel">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="276"/>
-                    <ColumnDefinition Width="276"/>
+                    <ColumnDefinition Width="292"/>
+                    <ColumnDefinition Width="292"/>
                 </Grid.ColumnDefinitions>
                 <Grid Grid.Column="0" Margin="0,0,0,16">
                     <Button x:Name="ClassicCard" Style="{StaticResource MenuPreview}" Click="Classic_Click" Margin="0,0,12,0"
