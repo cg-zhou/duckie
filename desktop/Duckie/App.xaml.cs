@@ -39,6 +39,13 @@ public partial class App : Application
 
         LocUtils.Initialize();
 
+        var forwardSettings = UserConfigService.Get().Forward ?? new ForwardSettings();
+        if (forwardSettings.StartWithDuckie)
+        {
+            try { LocalProxyService.Instance.Start(forwardSettings.Upstream, forwardSettings.Port); }
+            catch (Exception ex) { LocalProxyService.Instance.RecordError(ex.Message); }
+        }
+
         // 创建主窗口
         var mainWindow = new MainWindow();
         MainWindow = mainWindow;
@@ -70,6 +77,7 @@ public partial class App : Application
     private void Application_Exit(object sender, ExitEventArgs e)
     {
         if (singleInstance?.IsPrimary == true) NotifyIconUtils.Release();
+        LocalProxyService.Instance.Dispose();
         singleInstance?.Dispose();
     }
 }

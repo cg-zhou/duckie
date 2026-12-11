@@ -6,6 +6,7 @@ public class UserConfig
     public PacConfig[] Pacs { get; set; } = [];
     public string Language { get; set; } = "en-US";
     public AppSettings App { get; set; } = new AppSettings();
+    public ForwardSettings Forward { get; set; } = new ForwardSettings();
     public LauncherConfig[] Launchers { get; set; } = [];
     public HotKeyConfig[] HotKeys { get; set; } = [];
 }
@@ -36,4 +37,12 @@ public class AppSettings
     /// 关闭时最小化到托盘
     /// </summary>
     public bool MinimizeToTrayOnClose { get; set; } = false;
+}
+
+[Serializable]
+public class ForwardSettings
+{
+    public string Upstream { get; set; } = "";
+    public int Port { get; set; } = 8200;
+    public bool StartWithDuckie { get; set; }
 }

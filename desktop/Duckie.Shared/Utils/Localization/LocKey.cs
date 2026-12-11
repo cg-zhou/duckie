@@ -2,6 +2,86 @@ namespace Duckie.Shared.Utils.Localization;
 
 public enum LocKey
 {
+    [Cn("本地转发（预览）")]
+    [En("Local forwarding (preview)")]
+    Forward_Title,
+
+    [Cn("开发工具")]
+    [En("Development tools")]
+    Forward_Tools,
+
+    [Cn("包源未返回预期的 JSON 响应。")]
+    [En("The registry did not return the expected JSON response.")]
+    Forward_UnexpectedResponse,
+
+    [Cn("显示用户级配置。项目设置和环境变量可能覆盖这些值。测试访问工具的官方包源。")]
+    [En("Shows user settings. Project settings and environment variables can override them. Tests use each tool’s public registry.")]
+    Forward_ToolScope,
+
+    [Cn("使用 Duckie")]
+    [En("Use Duckie")]
+    Forward_Use,
+
+    [Cn("恢复原配置")]
+    [En("Restore")]
+    Forward_Restore,
+
+    [Cn("刷新配置")]
+    [En("Refresh")]
+    Forward_Refresh,
+
+    [Cn("正在测试…")]
+    [En("Testing…")]
+    Forward_Testing,
+
+    [Cn("设置已保存")]
+    [En("Settings saved")]
+    Forward_Saved,
+
+    [Cn("请先启动转发，并为此工具选择「使用 Duckie」。")]
+    [En("Start forwarding and select “Use Duckie” for this tool first.")]
+    Forward_ApplyFirst,
+
+    [Cn("保存")]
+    [En("Save")]
+    Forward_Save,
+
+    [Cn("Duckie 启动时启动转发")]
+    [En("Start forwarding when Duckie starts")]
+    Forward_AutoStart,
+
+    [Cn("使用当前 Windows 登录凭据连接上游 HTTP 地址。支持 HTTP 和 HTTPS。退出 Duckie 后停止。")]
+    [En("Connect to an upstream HTTP proxy using your Windows identity. Supports HTTP and HTTPS. Stops when Duckie exits.")]
+    Forward_Hint,
+
+    [Cn("上游 HTTP 地址")]
+    [En("Upstream HTTP address")]
+    Forward_Upstream,
+
+    [Cn("本地端口")]
+    [En("Local port")]
+    Forward_Port,
+
+    [Cn("启动")]
+    [En("Start")]
+    Forward_Start,
+
+    [Cn("停止")]
+    [En("Stop")]
+    Forward_Stop,
+
+    [Cn("测试连接")]
+    [En("Test connection")]
+    Forward_Test,
+
+    [Cn("未启动")]
+    [En("Stopped")]
+    Forward_Stopped,
+
+    [Cn("连接测试成功")]
+    [En("Connection test succeeded")]
+    Forward_Ready,
+
     [Cn("运行")]
     [En("Run")]
     Launcher_Run,
