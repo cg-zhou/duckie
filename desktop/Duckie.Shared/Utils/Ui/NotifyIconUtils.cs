@@ -1,4 +1,4 @@
-﻿using Duckie.Shared.Utils.Drawing;
+using Duckie.Shared.Utils.Drawing;
 using Duckie.Shared.Utils.Drawing.Ico;
 using Duckie.Services.PacManager;
 using Duckie.Shared.Utils.Localization;
@@ -20,7 +20,7 @@ public class NotifyIconUtils
         notifyIcon = new NotifyIcon
         {
             Visible = true,
-            Text = $"{LocKey.AppTitle.Text()} — {LocKey.AppSubtitle.Text()}",
+            Text = $"{LocKey.AppTitle.Text()} - {LocKey.AppSubtitle.Text()}",
             ContextMenuStrip = new ContextMenuStrip()
         };
 
@@ -44,7 +44,7 @@ public class NotifyIconUtils
         UiUtils.BeginInvoke(() =>
         {
             if (notifyIcon == null) return;
-            notifyIcon.Text = $"{LocKey.AppTitle.Text()} — {LocKey.AppSubtitle.Text()}";
+            notifyIcon.Text = $"{LocKey.AppTitle.Text()} - {LocKey.AppSubtitle.Text()}";
             RefreshContextMenu();
         });
     }

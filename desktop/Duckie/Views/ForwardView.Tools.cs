@@ -1,4 +1,5 @@
 using Duckie.Services;
+using Duckie.Shared.Views.Common;
 using Duckie.Shared.Utils.Localization;
 using System.Net;
 using System.Net.Http;
@@ -19,14 +20,14 @@ public partial class ForwardView
     {
         foreach (string name in PackageProxySettings.Names)
         {
-            var display = (TextBlock)FindName(name + "Config");
+            var display = (SettingRow)FindName(name + "Config");
             var restore = (Button)FindName(name + "Restore");
             if (display == null || restore == null) continue;
             try
             {
                 var settings = ToolSettings(name);
                 string[] values = settings.Read();
-                display.Text = name == "NuGet"
+                display.Description = name == "NuGet"
                     ? "HTTP / HTTPS  " + PackageProxySettings.Display(values[0])
                     : "HTTP  " + PackageProxySettings.Display(values[0]) +
                       "    HTTPS  " + PackageProxySettings.Display(values[1]);
@@ -34,7 +35,7 @@ public partial class ForwardView
             }
             catch (Exception ex)
             {
-                display.Text = ex.Message;
+                display.Description = ex.Message;
                 restore.IsEnabled = false;
             }
         }

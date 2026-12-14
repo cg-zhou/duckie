@@ -14,7 +14,8 @@ public partial class AboutView : UserControl
 {
     private string packageName;
     private CancellationTokenSource updateCancellation;
-    private static int updating;
+    private int updating;
+    private UpdateService.Release availableRelease;
     private bool Chinese => UserConfigService.GetLanguage().StartsWith("zh", StringComparison.OrdinalIgnoreCase);
     private string Text(string chinese, string english) => Chinese ? chinese : english;
 
@@ -30,11 +31,13 @@ public partial class AboutView : UserControl
         };
     }
 
-    private void AboutView_Loaded(object sender, RoutedEventArgs e)
+    private async void AboutView_Loaded(object sender, RoutedEventArgs e)
     {
         EmbeddedLocalizationManager.Instance.LanguageChanged += OnLanguageChanged;
         packageName = MsixPackageUtils.TryGetMsixPackageName(out var name) ? name : null;
+        availableRelease = null;
         RefreshText();
+        if (packageName == null) await RunUpdateAsync(false);
     }
 
     private void OnLanguageChanged(object sender, EventArgs e) => RefreshText();
@@ -43,6 +46,9 @@ public partial class AboutView : UserControl
     {
         versionText.Text = "v" + AppUtils.GetAppVersion();
         UpdateButton.Content = packageName == null ? Text("检查更新", "Check for updates") : Text("在商店更新", "Update in Store");
+        UpdateTitle.Text = Text("版本更新", "Software updates");
+        if (availableRelease != null) UpdateButton.Content = Text("下载更新", "Download update");
+        if (packageName != null) UpdateStatus.Text = Text("通过 Microsoft Store 获取更新。", "Updates are available through Microsoft Store.");
         CancelUpdateButton.Content = Text("取消", "Cancel");
         UpdateButton.IsEnabled = updating == 0;
         RuntimeInfoBorder.Visibility = packageName == null ? Visibility.Collapsed : Visibility.Visible;
@@ -66,6 +72,11 @@ public partial class AboutView : UserControl
             Process.Start(new ProcessStartInfo("ms-windows-store://downloadsandupdates") { UseShellExecute = true });
             return;
         }
+        await RunUpdateAsync(availableRelease != null);
+    }
+
+    private async System.Threading.Tasks.Task RunUpdateAsync(bool download)
+    {
         if (Interlocked.CompareExchange(ref updating, 1, 0) != 0) return;
         UpdateButton.IsEnabled = false;
         CancelUpdateButton.Visibility = Visibility.Visible;
@@ -73,13 +84,16 @@ public partial class AboutView : UserControl
         try
         {
             UpdateStatus.Text = Text("正在从官网检查更新…", "Checking the official website…");
-            var release = await UpdateService.CheckAsync(updateCancellation.Token);
+            var release = availableRelease ?? await UpdateService.CheckAsync(updateCancellation.Token);
+            updateCancellation.Token.ThrowIfCancellationRequested();
             if (Version.Parse(release.Version) <= Version.Parse(AppUtils.GetAppVersion()))
             {
                 UpdateStatus.Text = Text("当前已是最新版本。", "Duckie is up to date.");
                 return;
             }
             UpdateStatus.Text = Text("发现新版本：v", "New version: v") + release.Version;
+            availableRelease = release;
+            if (!download) return;
             if (MessageBox.Show(Text($"发现 Duckie v{release.Version}。现在从官网下载？", $"Duckie v{release.Version} is available. Download it from the official website?"),
                 "Duckie", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             var progress = new Progress<int>(percent => UpdateStatus.Text = Text($"正在下载并校验… {percent}%", $"Downloading and verifying… {percent}%"));
@@ -102,7 +116,7 @@ public partial class AboutView : UserControl
             updateCancellation = null;
             Interlocked.Exchange(ref updating, 0);
             CancelUpdateButton.Visibility = Visibility.Collapsed;
-            UpdateButton.IsEnabled = true;
+            RefreshText();
         }
     }
 }

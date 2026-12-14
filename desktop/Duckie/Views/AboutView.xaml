@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Duckie.Views.AboutView"
+<UserControl x:Class="Duckie.Views.AboutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -24,11 +24,6 @@
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="{loc:Localize AppDescription}" Style="{StaticResource DesignText}"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                        <Button x:Name="UpdateButton" Style="{StaticResource DesignQuietButton}" Click="Update_Click"/>
-                        <Button x:Name="CancelUpdateButton" Visibility="Collapsed" Style="{StaticResource DesignQuietButton}" Click="CancelUpdate_Click"/>
-                    </StackPanel>
-                    <TextBlock x:Name="UpdateStatus" Style="{StaticResource DesignDescription}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                     <WrapPanel Margin="-2,16,0,0">
                         <Button x:Name="WebsiteLink" Content="{loc:Localize About_Website}" Style="{StaticResource DesignQuietButton}"
                                 Tag="https://duckie.cg-zhou.top" ToolTip="https://duckie.cg-zhou.top" Click="OpenLink_Click"/>
@@ -38,6 +33,16 @@
                                 Tag="https://apps.microsoft.com/detail/9msz8m2wxzc4" ToolTip="Microsoft Store" Click="OpenLink_Click"/>
                         <Button Content="{loc:Localize About_Contact}" Style="{StaticResource DesignQuietButton}"
                                 Tag="mailto:z_cg@foxmail.com" ToolTip="z_cg@foxmail.com" Click="OpenLink_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource DesignCard}" Padding="20" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock x:Name="UpdateTitle" Style="{StaticResource DesignRowTitle}"/>
+                    <TextBlock x:Name="UpdateStatus" Style="{StaticResource DesignDescription}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    <WrapPanel Margin="0,14,0,0">
+                        <Button x:Name="UpdateButton" Style="{StaticResource DesignQuietButton}" Click="Update_Click"/>
+                        <Button x:Name="CancelUpdateButton" Visibility="Collapsed" Style="{StaticResource DesignQuietButton}" Click="CancelUpdate_Click"/>
                     </WrapPanel>
                 </StackPanel>
             </Border>

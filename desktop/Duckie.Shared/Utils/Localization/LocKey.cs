@@ -2,9 +2,13 @@ namespace Duckie.Shared.Utils.Localization;
 
 public enum LocKey
 {
-    [Cn("本地转发（预览）")]
-    [En("Local forwarding (preview)")]
+    [Cn("开发工具代理")]
+    [En("Developer proxy")]
     Forward_Title,
+
+    [Cn("代理连接（预览）")]
+    [En("Proxy connection (preview)")]
+    Forward_Connection,
 
     [Cn("开发工具")]
     [En("Development tools")]
@@ -46,15 +50,15 @@ public enum LocKey
     [En("Save")]
     Forward_Save,
 
-    [Cn("Duckie 启动时启动转发")]
+    [Cn("随 Duckie 启动代理")]
     [En("Start forwarding when Duckie starts")]
     Forward_AutoStart,
 
-    [Cn("使用当前 Windows 登录凭据连接上游 HTTP 地址。支持 HTTP 和 HTTPS。退出 Duckie 后停止。")]
+    [Cn("使用当前 Windows 登录凭据连接上游代理地址。支持 HTTP 和 HTTPS。退出 Duckie 后停止。")]
     [En("Connect to an upstream HTTP proxy using your Windows identity. Supports HTTP and HTTPS. Stops when Duckie exits.")]
     Forward_Hint,
 
-    [Cn("上游 HTTP 地址")]
+    [Cn("上游代理地址")]
     [En("Upstream HTTP address")]
     Forward_Upstream,
 

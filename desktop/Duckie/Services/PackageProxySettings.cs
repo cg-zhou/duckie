@@ -167,7 +167,7 @@ internal sealed class PackageProxySettings
 
     public static string Display(string value)
     {
-        if (string.IsNullOrWhiteSpace(value)) return "—";
+        if (string.IsNullOrWhiteSpace(value)) return "-";
         return Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Host.Length > 0
             ? uri.Scheme + "://" + uri.Authority : "•••";
     }
