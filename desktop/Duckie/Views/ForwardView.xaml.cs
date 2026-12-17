@@ -68,6 +68,37 @@ public partial class ForwardView : UserControl
         ForwardStatus.Text = LocKey.Forward_Stopped.Text();
     }
 
+    private static async Task<string> ProbeAsync(string address, string url)
+    {
+        var target = new Uri(url);
+        string label = target.Host + " · ";
+        try
+        {
+            using var handler = new HttpClientHandler
+            {
+                Proxy = new WebProxy(address),
+                AllowAutoRedirect = false
+            };
+            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
+            using var response = await client.GetAsync(target, HttpCompletionOption.ResponseHeadersRead);
+            string status = label + $"HTTP {(int)response.StatusCode}";
+            if (!response.IsSuccessStatusCode)
+            {
+                var location = response.Headers.Location;
+                if ((int)response.StatusCode / 100 == 3 && location != null &&
+                    new Uri(target, location).AbsolutePath.Equals("/block.cgi", StringComparison.OrdinalIgnoreCase))
+                    return status + " · " + LocKey.Forward_Blocked.Text();
+                return status + " " + response.ReasonPhrase;
+            }
+            string mediaType = response.Content.Headers.ContentType?.MediaType ?? "";
+            if (mediaType.IndexOf("json", StringComparison.OrdinalIgnoreCase) < 0)
+                return status + " · " + LocKey.Forward_UnexpectedResponse.Text();
+            return status + " · " + LocKey.Forward_Ready.Text();
+        }
+        catch (TaskCanceledException) { return label + LocKey.Forward_Timeout.Text(); }
+        catch (HttpRequestException ex) { return label + ex.GetBaseException().Message; }
+    }
+
     private async void ForwardTest_Click(object sender, RoutedEventArgs e)
     {
         ForwardTest.IsEnabled = false;
@@ -75,15 +106,17 @@ public partial class ForwardView : UserControl
         {
             if (!LocalProxyService.Instance.IsRunning || !int.TryParse(ForwardPort.Text, out int port))
                 throw new InvalidOperationException(LocKey.Forward_Stopped.Text());
-            using var handler = new HttpClientHandler { Proxy = new WebProxy("http://127.0.0.1:" + port), UseProxy = true };
-            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
-            using var response = await client.GetAsync("https://registry.npmjs.org/npm/latest");
-            response.EnsureSuccessStatusCode();
-            ForwardStatus.Text = LocKey.Forward_Ready.Text();
+            ForwardStatus.Text = LocKey.Forward_Testing.Text();
+            string address = "http://127.0.0.1:" + port;
+            var results = await Task.WhenAll(
+                ProbeAsync(address, "https://api.nuget.org/v3/index.json"),
+                ProbeAsync(address, "https://registry.npmjs.org/npm/latest"));
+            if (LocalProxyService.Instance.IsRunning && int.TryParse(ForwardPort.Text, out int currentPort) && currentPort == port)
+                ForwardStatus.Text = string.Join(Environment.NewLine, results);
         }
         catch (Exception ex)
         {
-            ForwardStatus.Text = ex.Message + " " + LocalProxyService.Instance.LastError;
+            ForwardStatus.Text = ex.Message;
         }
         finally { ForwardTest.IsEnabled = true; }
     }

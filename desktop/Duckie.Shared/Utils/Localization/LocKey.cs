@@ -18,6 +18,14 @@ public enum LocKey
     [En("The registry did not return the expected JSON response.")]
     Forward_UnexpectedResponse,
 
+    [Cn("已连通网关，包源访问被拦截")]
+    [En("Gateway reached, registry access blocked")]
+    Forward_Blocked,
+
+    [Cn("连接超时")]
+    [En("Connection timed out")]
+    Forward_Timeout,
+
     [Cn("显示用户级配置。项目设置和环境变量可能覆盖这些值。测试访问工具的官方包源。")]
     [En("Shows user settings. Project settings and environment variables can override them. Tests use each tool’s public registry.")]
     Forward_ToolScope,

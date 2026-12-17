@@ -42,7 +42,6 @@
             <StackPanel Style="{StaticResource DesignSection}">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Right">
-                        <CheckBox x:Name="ModernYarn" Content="Yarn 2+" VerticalAlignment="Center" Margin="0,0,8,0" Checked="RefreshTools_Click" Unchecked="RefreshTools_Click" />
                         <Button Content="{loc:Localize Forward_Refresh}" Style="{StaticResource DesignQuietButton}" Click="RefreshTools_Click" />
                     </WrapPanel>
                     <TextBlock Text="{loc:Localize Forward_Tools}" Style="{StaticResource DesignSectionTitle}"

@@ -85,7 +85,7 @@ internal sealed partial class LocalProxyService : IDisposable
                     throw new IOException("Upstream connection timed out.");
                 await connecting;
                 var output = remote.GetStream();
-                string authority = target.Authority;
+                string authority = $"{target.Host}:{target.Port}";
                 using (var authentication = new WindowsProxyAuthentication())
                 {
                     string token = null;

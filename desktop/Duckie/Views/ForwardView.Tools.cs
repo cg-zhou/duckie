@@ -1,8 +1,6 @@
 using Duckie.Services;
 using Duckie.Shared.Views.Common;
 using Duckie.Shared.Utils.Localization;
-using System.Net;
-using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -10,7 +8,9 @@ namespace Duckie.Views;
 
 public partial class ForwardView
 {
-    private PackageProxySettings ToolSettings(string name) => new(name, ModernYarn.IsChecked == true);
+    private PackageProxySettings[] ToolSettings(string name) => name == "Yarn"
+        ? new[] { new PackageProxySettings(name), new PackageProxySettings(name, true) }
+        : new[] { new PackageProxySettings(name) };
 
     private TextBlock ToolResult(string name) => (TextBlock)FindName(name + "Result");
 
@@ -26,12 +26,16 @@ public partial class ForwardView
             try
             {
                 var settings = ToolSettings(name);
-                string[] values = settings.Read();
-                display.Description = name == "NuGet"
-                    ? "HTTP / HTTPS  " + PackageProxySettings.Display(values[0])
-                    : "HTTP  " + PackageProxySettings.Display(values[0]) +
-                      "    HTTPS  " + PackageProxySettings.Display(values[1]);
-                restore.IsEnabled = settings.CanRestore;
+                display.Description = string.Join("\n", settings.Select((setting, index) =>
+                {
+                    string[] values = setting.Read();
+                    string prefix = name == "Yarn" ? (index == 0 ? "Yarn 1  " : "Yarn 2+  ") : "";
+                    return prefix + (name == "NuGet"
+                        ? "HTTP / HTTPS  " + PackageProxySettings.Display(values[0])
+                        : "HTTP  " + PackageProxySettings.Display(values[0]) +
+                          "    HTTPS  " + PackageProxySettings.Display(values[1]));
+                }));
+                restore.IsEnabled = settings.Any(setting => setting.CanRestore);
             }
             catch (Exception ex)
             {
@@ -52,7 +56,8 @@ public partial class ForwardView
         {
             // Persist the chosen port so the applied tool address stays consistent after restart.
             SaveSettings();
-            ToolSettings(name).Apply(LocalAddress());
+            string address = LocalAddress();
+            foreach (var settings in ToolSettings(name)) settings.Apply(address);
             ToolResult(name).Text = LocKey.Forward_Saved.Text();
         }
         catch (Exception ex) { ToolResult(name).Text = ex is FormatException ? LocKey.Forward_Upstream.Text() : ex.Message; }
@@ -64,7 +69,7 @@ public partial class ForwardView
         string name = (string)((Button)sender).Tag;
         try
         {
-            ToolSettings(name).Restore();
+            foreach (var settings in ToolSettings(name).Where(setting => setting.CanRestore)) settings.Restore();
             ToolResult(name).Text = "";
         }
         catch (Exception ex) { ToolResult(name).Text = ex.Message; }
@@ -81,22 +86,14 @@ public partial class ForwardView
         try
         {
             string address = LocalAddress();
-            var settings = ToolSettings(name).Read();
+            var settings = ToolSettings(name);
             if (!LocalProxyService.Instance.IsRunning ||
-                !string.Equals(settings[name == "NuGet" ? 0 : 1], address, StringComparison.OrdinalIgnoreCase))
+                settings.Any(setting => !string.Equals(setting.Read()[name == "NuGet" ? 0 : 1], address, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidOperationException(LocKey.Forward_ApplyFirst.Text());
 
             string url = name == "NuGet" ? "https://api.nuget.org/v3/index.json"
-                : name == "Yarn" && ModernYarn.IsChecked != true ? "https://registry.yarnpkg.com/is-number/latest"
                 : "https://registry.npmjs.org/is-number/latest";
-            using var handler = new HttpClientHandler { Proxy = new WebProxy(address), UseProxy = true };
-            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
-            using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
-            response.EnsureSuccessStatusCode();
-            if (response.Content.Headers.ContentType?.MediaType?.IndexOf("json", StringComparison.OrdinalIgnoreCase) < 0 ||
-                response.Content.Headers.ContentType == null)
-                throw new InvalidOperationException(LocKey.Forward_UnexpectedResponse.Text());
-            result.Text = LocKey.Forward_Ready.Text() + $" · HTTP {(int)response.StatusCode}";
+            result.Text = await ProbeAsync(address, url);
         }
         catch (Exception ex) { result.Text = ex.Message; }
         finally { button.IsEnabled = true; }
