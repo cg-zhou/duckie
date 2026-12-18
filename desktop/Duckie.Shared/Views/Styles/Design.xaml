@@ -18,6 +18,7 @@
     <SolidColorBrush x:Key="DesignFocusBrush" Color="#64748B"/>
     <SolidColorBrush x:Key="DesignWarningBrush" Color="#B45309"/>
     <SolidColorBrush x:Key="DesignErrorBrush" Color="#DC2626"/>
+    <SolidColorBrush x:Key="DesignSuccessBrush" Color="#15803D"/>
     <SolidColorBrush x:Key="DesignPressedBrush" Color="#E2E8F0"/>
     <SolidColorBrush x:Key="DesignDangerHoverBrush" Color="#FEF2F2"/>
     <SolidColorBrush x:Key="DesignDangerPressedBrush" Color="#FEE2E2"/>

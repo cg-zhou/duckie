@@ -8,6 +8,8 @@ namespace Duckie.Services;
 
 internal sealed partial class LocalProxyService : IDisposable
 {
+    // Use a stable application identity for upstream authentication and diagnostics.
+    private const string ConnectUserAgent = "Duckie/1.0";
     public static LocalProxyService Instance { get; } = new();
     private readonly ConcurrentDictionary<TcpClient, byte> clients = new();
     private TcpListener listener;
@@ -93,7 +95,7 @@ internal sealed partial class LocalProxyService : IDisposable
                     {
                         string authorization = token == null ? "" : "Proxy-Authorization: NTLM " + token + "\r\n";
                         await WriteAsync(output, "CONNECT " + authority + " HTTP/1.1\r\nHost: " + authority +
-                            "\r\nProxy-Connection: Keep-Alive\r\n" + authorization + "\r\n");
+                            "\r\nProxy-Connection: Keep-Alive\r\nUser-Agent: " + ConnectUserAgent + "\r\n" + authorization + "\r\n");
                         string response = await ReadHeaderAsync(output);
                         string[] lines = response.Split(new[] { "\r\n" }, StringSplitOptions.None);
                         string[] status = lines[0].Split(' ');

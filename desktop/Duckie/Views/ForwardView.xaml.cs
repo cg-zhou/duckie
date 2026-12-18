@@ -5,6 +5,8 @@ using System.Net;
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Media;
 
 namespace Duckie.Views;
 
@@ -21,16 +23,16 @@ public partial class ForwardView : UserControl
         if (LocalProxyService.Instance.IsRunning)
         {
             ForwardUpstream.IsEnabled = ForwardPort.IsEnabled = ForwardStart.IsEnabled = false;
-            ForwardStatus.Text = "http://127.0.0.1:" + settings.Port;
+            ShowStatus(ForwardStatus, "http://127.0.0.1:" + settings.Port);
         }
         else if (!string.IsNullOrEmpty(LocalProxyService.Instance.LastError))
-            ForwardStatus.Text = LocalProxyService.Instance.LastError;
+            ShowStatus(ForwardStatus, LocalProxyService.Instance.LastError, false);
     }
 
     private void ForwardSave_Click(object sender, RoutedEventArgs e)
     {
-        try { SaveSettings(); ForwardStatus.Text = LocKey.Forward_Saved.Text(); }
-        catch (Exception ex) { ForwardStatus.Text = ex.Message; }
+        try { SaveSettings(); ShowStatus(ForwardStatus, LocKey.Forward_Saved.Text()); }
+        catch (Exception ex) { ShowStatus(ForwardStatus, ex.Message, false); }
     }
 
     private void SaveSettings()
@@ -56,19 +58,39 @@ public partial class ForwardView : UserControl
             SaveSettings();
             LocalProxyService.Instance.Start(ForwardUpstream.Text.Trim(), port);
             ForwardUpstream.IsEnabled = ForwardPort.IsEnabled = ForwardStart.IsEnabled = false;
-            ForwardStatus.Text = "http://127.0.0.1:" + port;
+            ShowStatus(ForwardStatus, "http://127.0.0.1:" + port);
         }
-        catch (Exception ex) { ForwardStatus.Text = ex.Message; }
+        catch (Exception ex) { ShowStatus(ForwardStatus, ex.Message, false); }
     }
 
     private void ForwardStop_Click(object sender, RoutedEventArgs e)
     {
         LocalProxyService.Instance.Dispose();
         ForwardUpstream.IsEnabled = ForwardPort.IsEnabled = ForwardStart.IsEnabled = true;
-        ForwardStatus.Text = LocKey.Forward_Stopped.Text();
+        ShowStatus(ForwardStatus, LocKey.Forward_Stopped.Text());
     }
 
-    private static async Task<string> ProbeAsync(string address, string url)
+    private static void ShowStatus(TextBlock block, string message, bool? success = null)
+    {
+        block.Text = StatusPrefix(success) + message;
+        block.Foreground = StatusBrush(block, success);
+    }
+
+    private static string StatusPrefix(bool? success) => success == true ? "✓  " : success == false ? "✕  " : "";
+
+    private static Brush StatusBrush(TextBlock block, bool? success) =>
+        (Brush)block.FindResource(success == true ? "DesignSuccessBrush"
+            : success == false ? "DesignErrorBrush" : "DesignMutedBrush");
+
+    private static void AppendStatus(TextBlock block, string message, bool? success)
+    {
+        block.Inlines.Add(new Run(StatusPrefix(success) + message)
+        {
+            Foreground = StatusBrush(block, success)
+        });
+    }
+
+    private static async Task<(bool Success, string Message)> ProbeAsync(string address, string url)
     {
         var target = new Uri(url);
         string label = target.Host + " · ";
@@ -80,23 +102,33 @@ public partial class ForwardView : UserControl
                 AllowAutoRedirect = false
             };
             using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
-            using var response = await client.GetAsync(target, HttpCompletionOption.ResponseHeadersRead);
-            string status = label + $"HTTP {(int)response.StatusCode}";
-            if (!response.IsSuccessStatusCode)
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            var current = target;
+            for (int redirects = 0; redirects <= 5; redirects++)
             {
+                using var response = await client.GetAsync(current, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+                string status = label + $"HTTP {(int)response.StatusCode}";
                 var location = response.Headers.Location;
-                if ((int)response.StatusCode / 100 == 3 && location != null &&
-                    new Uri(target, location).AbsolutePath.Equals("/block.cgi", StringComparison.OrdinalIgnoreCase))
-                    return status + " · " + LocKey.Forward_Blocked.Text();
-                return status + " " + response.ReasonPhrase;
+                if ((int)response.StatusCode / 100 == 3 && location != null)
+                {
+                    var next = new Uri(current, location);
+                    if (next.Scheme == Uri.UriSchemeHttps && string.IsNullOrEmpty(next.UserInfo) && redirects < 5)
+                    {
+                        current = next;
+                        continue;
+                    }
+                }
+                if (!response.IsSuccessStatusCode)
+                    return (false, status + " " + response.ReasonPhrase);
+                string mediaType = response.Content.Headers.ContentType?.MediaType ?? "";
+                if (mediaType.IndexOf("json", StringComparison.OrdinalIgnoreCase) < 0)
+                    return (false, status + " · " + LocKey.Forward_UnexpectedResponse.Text());
+                return (true, status + " · " + LocKey.Forward_Ready.Text());
             }
-            string mediaType = response.Content.Headers.ContentType?.MediaType ?? "";
-            if (mediaType.IndexOf("json", StringComparison.OrdinalIgnoreCase) < 0)
-                return status + " · " + LocKey.Forward_UnexpectedResponse.Text();
-            return status + " · " + LocKey.Forward_Ready.Text();
+            return (false, label + LocKey.Forward_UnexpectedResponse.Text());
         }
-        catch (TaskCanceledException) { return label + LocKey.Forward_Timeout.Text(); }
-        catch (HttpRequestException ex) { return label + ex.GetBaseException().Message; }
+        catch (TaskCanceledException) { return (false, label + LocKey.Forward_Timeout.Text()); }
+        catch (HttpRequestException ex) { return (false, label + ex.GetBaseException().Message); }
     }
 
     private async void ForwardTest_Click(object sender, RoutedEventArgs e)
@@ -106,17 +138,24 @@ public partial class ForwardView : UserControl
         {
             if (!LocalProxyService.Instance.IsRunning || !int.TryParse(ForwardPort.Text, out int port))
                 throw new InvalidOperationException(LocKey.Forward_Stopped.Text());
-            ForwardStatus.Text = LocKey.Forward_Testing.Text();
+            ShowStatus(ForwardStatus, LocKey.Forward_Testing.Text());
             string address = "http://127.0.0.1:" + port;
             var results = await Task.WhenAll(
                 ProbeAsync(address, "https://api.nuget.org/v3/index.json"),
                 ProbeAsync(address, "https://registry.npmjs.org/npm/latest"));
             if (LocalProxyService.Instance.IsRunning && int.TryParse(ForwardPort.Text, out int currentPort) && currentPort == port)
-                ForwardStatus.Text = string.Join(Environment.NewLine, results);
+            {
+                ForwardStatus.Inlines.Clear();
+                foreach (var result in results)
+                {
+                    if (ForwardStatus.Inlines.Count > 0) ForwardStatus.Inlines.Add(new LineBreak());
+                    AppendStatus(ForwardStatus, result.Message, result.Success);
+                }
+            }
         }
         catch (Exception ex)
         {
-            ForwardStatus.Text = ex.Message;
+            ShowStatus(ForwardStatus, ex.Message, false);
         }
         finally { ForwardTest.IsEnabled = true; }
     }

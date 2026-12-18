@@ -42,6 +42,7 @@
             <StackPanel Style="{StaticResource DesignSection}">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Right">
+                        <Button x:Name="TestAllTools" Content="{loc:Localize Forward_TestAll}" Style="{StaticResource DesignQuietButton}" Click="TestAllTools_Click" />
                         <Button Content="{loc:Localize Forward_Refresh}" Style="{StaticResource DesignQuietButton}" Click="RefreshTools_Click" />
                     </WrapPanel>
                     <TextBlock Text="{loc:Localize Forward_Tools}" Style="{StaticResource DesignSectionTitle}"
@@ -54,7 +55,7 @@
                                 <WrapPanel>
                                 <Button Tag="npm" Content="{loc:Localize Forward_Use}" Style="{StaticResource DesignQuietButton}" Click="ApplyTool_Click" />
                                 <Button x:Name="npmRestore" Tag="npm" Content="{loc:Localize Forward_Restore}" Style="{StaticResource DesignQuietButton}" Click="RestoreTool_Click" />
-                                <Button Tag="npm" Content="{loc:Localize Forward_Test}" Style="{StaticResource DesignQuietButton}" Click="TestTool_Click" />
+                                <Button x:Name="npmTest" Tag="npm" Content="{loc:Localize Forward_Test}" Style="{StaticResource DesignQuietButton}" Click="TestTool_Click" />
                             </WrapPanel>
                             </common:SettingRow>
                             <TextBlock x:Name="npmResult" Margin="16,0,16,8" TextWrapping="Wrap">
@@ -73,7 +74,7 @@
                                 <WrapPanel>
                                 <Button Tag="Yarn" Content="{loc:Localize Forward_Use}" Style="{StaticResource DesignQuietButton}" Click="ApplyTool_Click" />
                                 <Button x:Name="YarnRestore" Tag="Yarn" Content="{loc:Localize Forward_Restore}" Style="{StaticResource DesignQuietButton}" Click="RestoreTool_Click" />
-                                <Button Tag="Yarn" Content="{loc:Localize Forward_Test}" Style="{StaticResource DesignQuietButton}" Click="TestTool_Click" />
+                                <Button x:Name="YarnTest" Tag="Yarn" Content="{loc:Localize Forward_Test}" Style="{StaticResource DesignQuietButton}" Click="TestTool_Click" />
                             </WrapPanel>
                             </common:SettingRow>
                             <TextBlock x:Name="YarnResult" Margin="16,0,16,8" TextWrapping="Wrap">
@@ -92,7 +93,7 @@
                                 <WrapPanel>
                                 <Button Tag="NuGet" Content="{loc:Localize Forward_Use}" Style="{StaticResource DesignQuietButton}" Click="ApplyTool_Click" />
                                 <Button x:Name="NuGetRestore" Tag="NuGet" Content="{loc:Localize Forward_Restore}" Style="{StaticResource DesignQuietButton}" Click="RestoreTool_Click" />
-                                <Button Tag="NuGet" Content="{loc:Localize Forward_Test}" Style="{StaticResource DesignQuietButton}" Click="TestTool_Click" />
+                                <Button x:Name="NuGetTest" Tag="NuGet" Content="{loc:Localize Forward_Test}" Style="{StaticResource DesignQuietButton}" Click="TestTool_Click" />
                             </WrapPanel>
                             </common:SettingRow>
                             <TextBlock x:Name="NuGetResult" Margin="16,0,16,8" TextWrapping="Wrap">

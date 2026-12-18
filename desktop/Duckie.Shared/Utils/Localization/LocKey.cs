@@ -18,10 +18,6 @@ public enum LocKey
     [En("The registry did not return the expected JSON response.")]
     Forward_UnexpectedResponse,
 
-    [Cn("已连通网关，包源访问被拦截")]
-    [En("Gateway reached, registry access blocked")]
-    Forward_Blocked,
-
     [Cn("连接超时")]
     [En("Connection timed out")]
     Forward_Timeout,
@@ -46,12 +42,16 @@ public enum LocKey
     [En("Testing…")]
     Forward_Testing,
 
+    [Cn("全部测试")]
+    [En("Test all")]
+    Forward_TestAll,
+
     [Cn("设置已保存")]
     [En("Settings saved")]
     Forward_Saved,
 
-    [Cn("请先启动转发，并为此工具选择「使用 Duckie」。")]
-    [En("Start forwarding and select “Use Duckie” for this tool first.")]
+    [Cn("请先为此工具选择「使用 Duckie」。")]
+    [En("Select “Use Duckie” for this tool first.")]
     Forward_ApplyFirst,
 
     [Cn("保存")]
