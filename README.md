@@ -1,33 +1,47 @@
 # Duckie
 
-[中文](./README.zh-CN.md) · [Roadmap](./ROADMAP.md)
+[简体中文](./README.zh-CN.md) · [Download for Windows](https://duckie.cg-zhou.top/#desktop) · [Releases](https://github.com/cg-zhou/duckie/releases) · [Roadmap (Chinese)](./ROADMAP.md)
 
-A small toolbox for the browser and Windows desktop. The website offers local image processing; the Windows app provides context menu switching, PAC management, volume controls and quick launch.
+Duckie lives in the Windows tray. Switch PAC profiles when you get to the office, configure proxies for npm, Yarn and NuGet, or give each of your favorite apps a keyboard shortcut.
 
-## Online tools
+![Developer proxy settings and connection tests for npm, Yarn and NuGet](./assets/screenshots/desktop/proxy-en-US.png)
 
-Open [Image processing](https://duckie.cg-zhou.top/tools/pixel/) to adjust colors, resize, rotate or flip images, and export PNG, JPG, WebP or multi-size ICO files. Icon export is part of the image tool.
+## Getting started
 
-Images stay in the browser. No upload, account or installation is required.
+Extract the ZIP and run `Duckie.exe` on Windows 11 with .NET Framework 4.8. The portable executable is unsigned. Check the ZIP against the SHA-256 checksum on the download page. For updates, open **About → Check for updates**.
 
-## Windows desktop
+| PAC | Quick Launch |
+| --- | --- |
+| ![PAC profiles and direct connection](./assets/screenshots/desktop/pac-en-US.png) | ![Notepad and Terminal launch entries](./assets/screenshots/desktop/launcher-en-US.png) |
+| Add a PAC URL. Press `Alt + Shift + 1` by default to cycle through profiles, or select a direct connection. | Add an app, try **Run**, then assign a shortcut. |
 
-- Compare menu previews and click to select a style.
-- Confirm before restarting File Explorer; restore system defaults at any time.
-- Portable EXE with a tray icon, global hotkeys and configurable startup and close behavior.
-- Single instance: opening again activates the existing window.
+Screenshots use sample addresses. You can change shortcuts in Settings. Duckie also offers volume shortcuts and a choice of Windows 11 context menus. Switching menus prompts you to restart File Explorer.
 
-Requires Windows 11 and .NET Framework 4.8. Actual menu behavior depends on the Windows version. The portable binary is unsigned.
+## Developer proxy (preview)
 
-## Downloads
+1. Open **Developer proxy**. Enter your upstream HTTP proxy address and choose an unused local port.
+2. Select **Start**, then **Test connection** to check forwarding.
+3. Select **Use Duckie** next to a tool. This writes to its user configuration. Run the test on that row to check the configured address and registry connectivity.
 
-Download the ZIP from the [Duckie website](https://duckie.cg-zhou.top), extract it and run `Duckie.exe`. Checksums and historical versions are available in [GitHub Releases](https://github.com/cg-zhou/duckie/releases).
+**Restore each tool before stopping forwarding.** Select **Restore** on each affected row. Quitting Duckie alone can leave the tools pointing to a closed local port.
 
-The current download, v0.12.0, includes context menu switching, PAC management, volume controls, quick launch and in-app updates. See the [roadmap](./ROADMAP.md).
+## FAQ
 
-Starting with v0.12.0, **About → Check for updates** checks and downloads from the official website, with size, SHA-256 and executable version checks. Installation requires confirmation and uses a temporary copy of the running EXE; the distributed ZIP still contains only `Duckie.exe`. The helper restores the previous executable if the new process does not acknowledge startup within 45 seconds. Temporary update files are cleaned on later launches after two days. Store installations open Store updates instead. Manual download remains available if checking or installation fails.
+**Why configure npm if my browser works?**
 
-The website's selected release is the update source. The portable release workflow updates `website/release.json` after publishing, triggering the configured website deployment. New releases must retain the startup acknowledgement protocol in `UpdateService`; otherwise the previous updater will roll them back. SHA-256 checks detect corrupted downloads; release authenticity currently relies on HTTPS and control of the official website.
+Package managers may use different proxy settings from your browser. Configure only the tools that need forwarding.
+
+**Why can an install fail after a successful test?**
+
+The test checks proxy settings and registry connectivity. Project overrides, private registries and credentials can still affect an install.
+
+**Why did Duckie refuse to restore my settings?**
+
+The proxy entries changed after Duckie wrote them. Back up the current file and review those edits before replacing anything.
+
+**Do I need the app to make an ICO file?**
+
+Open the [image editor](https://duckie.cg-zhou.top/tools/pixel/) to resize, rotate, adjust colors and export multi-size icons. Images stay in your browser.
 
 ## Development
 

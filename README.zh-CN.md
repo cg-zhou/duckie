@@ -1,29 +1,47 @@
 # Duckie
 
-[English](./README.md) · [路线图](./ROADMAP.md)
+[English](./README.md) · [下载 Windows 版](https://duckie.cg-zhou.top/#desktop) · [版本记录](https://github.com/cg-zhou/duckie/releases) · [路线图](./ROADMAP.md)
 
-一个干净实用的网页与 Windows 桌面工具集。网页端提供本地图片处理，桌面端提供右键菜单切换、PAC 管理、音量控制和快捷启动。
+Duckie 是一个住在 Windows 托盘里的小工具箱。上班时用快捷键切换公司的 PAC，写代码时给 npm、Yarn 和 NuGet 配置代理。常用程序也可以各设一个快捷键。
 
-## 在线工具
+![开发工具代理，可分别配置和测试 npm、Yarn 与 NuGet](./assets/screenshots/desktop/proxy-zh-CN.png)
 
-打开[图片处理](https://duckie.cg-zhou.top/tools/pixel/)，即可调整色彩、缩放、旋转、翻转和边距，导出 PNG、JPG、WebP 或多尺寸 ICO。图标导出已合并在图片处理内。
+## 开始使用
 
-图片仅在浏览器中处理，不上传服务器，无需账户或安装。
+在 Windows 11 上解压 ZIP，运行 `Duckie.exe`。需要 .NET Framework 4.8。便携版未签名，下载页提供 SHA-256 校验值。更新时打开 **关于 → 检查更新**。
 
-## Windows 桌面端
+| PAC | 快捷启动 |
+| --- | --- |
+| ![PAC 列表和直连选项](./assets/screenshots/desktop/pac-zh-CN.png) | ![记事本和终端的启动项](./assets/screenshots/desktop/launcher-zh-CN.png) |
+| 添加 PAC 地址，默认按 `Alt + Shift + 1` 循环切换，也可以选直连。 | 添加程序，点「运行」试一次，再给它设一个快捷键。 |
 
-- 对比经典与 Windows 11 菜单，点击图片选择。
-- 切换前确认，操作会重启资源管理器；可恢复系统默认。
-- 无需安装，支持托盘、全局快捷键及启动与关闭行为设置。
-- 单实例运行，重复打开唤起已有窗口。
+截图使用示例地址，快捷键可以在设置里修改。Duckie 也能控制音量、切换 Windows 11 右键菜单。切换菜单需要重启资源管理器，操作前会提示。
 
-面向 Windows 11，需要 .NET Framework 4.8。菜单效果取决于系统版本；便携版未进行代码签名。
+## 给开发工具配置代理（预览）
 
-## 下载
+1. 打开 **开发工具代理**，填入你自己的上游 HTTP 代理地址，选择空闲的本地端口。
+2. 点 **启动**，再点 **测试连接**。先确认转发可用。
+3. 在需要的工具旁点 **使用 Duckie**。这会写入该工具的用户配置。点该行的 **测试连接**，检查配置和包源连通性。
 
-从 [Duckie 网站](https://duckie.cg-zhou.top) 下载 ZIP，解压后运行 `Duckie.exe`。校验值和历史版本见 [GitHub Releases](https://github.com/cg-zhou/duckie/releases)。
+**停用前先恢复配置。** 在用过的工具旁点 **恢复原配置**，再停止转发。直接退出 Duckie 后，这些工具仍可能连接已关闭的本地端口。
 
-当前下载版本为 v0.12.0，提供右键菜单切换、PAC 管理、音量控制、快捷启动和应用内更新，见[路线图](./ROADMAP.md)。
+## 常见问题
+
+**浏览器已经能上网，为什么还要配置 npm？**
+
+浏览器和包管理器可能读取不同的代理设置。只有遇到包源连接问题时，才需要为对应工具配置转发。
+
+**测试通过，为什么安装依赖还是失败？**
+
+测试会检查代理地址并访问包源。项目自己的配置、私有仓库和登录凭据也会影响安装结果。
+
+**为什么恢复时提示配置已更改？**
+
+Duckie 检测到代理项被其他程序或手动修改。先备份当前文件，核对改动，避免覆盖新配置。
+
+**只想做一个 ICO，需要下载吗？**
+
+直接打开[图片工具](https://duckie.cg-zhou.top/tools/pixel/)。缩放、旋转、调色和多尺寸 ICO 导出都在浏览器里完成，图片不会上传。
 
 ## 开发
 
