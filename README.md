@@ -23,7 +23,7 @@ Screenshots use sample addresses. You can change shortcuts in Settings. Duckie a
 2. Select **Start**, then **Test connection** to check forwarding.
 3. Select **Use Duckie** next to a tool. This writes to its user configuration. Run the test on that row to check the configured address and registry connectivity.
 
-**Restore each tool before stopping forwarding.** Select **Restore** on each affected row. Quitting Duckie alone can leave the tools pointing to a closed local port.
+**Stopping or exiting:** If Duckie has saved proxy settings, choose **Yes** to restore them, **No** to keep them or **Cancel** to go back. Keeping settings can leave tools pointing to a closed port. To restore one tool, select **Restore** on its row.
 
 ## FAQ
 
@@ -42,6 +42,8 @@ The proxy entries changed after Duckie wrote them. Back up the current file and 
 **Do I need the app to make an ICO file?**
 
 Open the [image editor](https://duckie.cg-zhou.top/tools/pixel/) to resize, rotate, adjust colors and export multi-size icons. Images stay in your browser.
+
+[MIT license](./LICENSE)
 
 ## Development
 

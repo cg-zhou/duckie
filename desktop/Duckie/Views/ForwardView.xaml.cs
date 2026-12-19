@@ -65,6 +65,9 @@ public partial class ForwardView : UserControl
 
     private void ForwardStop_Click(object sender, RoutedEventArgs e)
     {
+        if (!ProxyExitGuard.Confirm()) return;
+        RefreshTools();
+        foreach (var name in PackageProxySettings.Names) ToolResult(name).Text = "";
         LocalProxyService.Instance.Dispose();
         ForwardUpstream.IsEnabled = ForwardPort.IsEnabled = ForwardStart.IsEnabled = true;
         ShowStatus(ForwardStatus, LocKey.Forward_Stopped.Text());

@@ -7,6 +7,7 @@ using Duckie.Windows;
 using Duckie.Views.Controls;
 using Duckie.Views;
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -28,6 +29,28 @@ public partial class MainWindow : Window, IMainWindow
         public UserControl UserControl { get; set; }
     }
 
+    private static string LastToolPath => Path.Combine(AppUtils.AppDataFolder, "last-tool.txt");
+
+    private static string ReadLastTool()
+    {
+        try { return File.Exists(LastToolPath) ? File.ReadAllText(LastToolPath) : null; }
+        catch (IOException) { return null; }
+        catch (UnauthorizedAccessException) { return null; }
+    }
+
+    private static void RememberTool(INavView view)
+    {
+        if (view.NavMenuPosition != NavMenuPosition.Top) return;
+        try
+        {
+            Directory.CreateDirectory(AppUtils.AppDataFolder);
+            File.WriteAllText(LastToolPath, view.GetType().Name);
+        }
+        // Navigation must still work with a read-only profile.
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
     public MainWindow()
     {
         AppEnv.MainWindow = this;
@@ -41,7 +64,10 @@ public partial class MainWindow : Window, IMainWindow
             .Select(CreateNavModel)
             .ToArray();
 
-        RefreshNavMenu(navModels.FirstOrDefault()?.NavMenuItem);
+        var last = ReadLastTool();
+        var selected = navModels.FirstOrDefault(m => m.NavView.NavMenuPosition == NavMenuPosition.Top
+            && m.NavView.GetType().Name == last);
+        RefreshNavMenu((selected ?? navModels.FirstOrDefault())?.NavMenuItem);
 
         // 添加关闭事件处理
         this.Closing += MainWindow_Closing;
@@ -62,6 +88,7 @@ public partial class MainWindow : Window, IMainWindow
         navMenuItem.Click += (_, _) =>
         {
             RefreshNavMenu(navMenuItem);
+            RememberTool(navView);
         };
 
         var view = navView.CreateView();
@@ -132,6 +159,7 @@ public partial class MainWindow : Window, IMainWindow
 
     private void MainWindow_Closing(object sender, CancelEventArgs e)
     {
+        if (Services.ProxyExitGuard.ShuttingDown) return;
         var appSettings = UserConfigService.GetAppSettings();
         
         if (appSettings.MinimizeToTrayOnClose)
@@ -140,5 +168,6 @@ public partial class MainWindow : Window, IMainWindow
             e.Cancel = true;
             Hide();
         }
+        else if (!Services.ProxyExitGuard.Confirm()) e.Cancel = true;
     }
 }

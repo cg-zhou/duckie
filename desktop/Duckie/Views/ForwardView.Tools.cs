@@ -8,10 +8,6 @@ namespace Duckie.Views;
 
 public partial class ForwardView
 {
-    private PackageProxySettings[] ToolSettings(string name) => name == "Yarn"
-        ? new[] { new PackageProxySettings(name), new PackageProxySettings(name, true) }
-        : new[] { new PackageProxySettings(name) };
-
     private TextBlock ToolResult(string name) => (TextBlock)FindName(name + "Result");
 
     private void RefreshTools_Click(object sender, RoutedEventArgs e) => RefreshTools();
@@ -25,7 +21,7 @@ public partial class ForwardView
             if (display == null || restore == null) continue;
             try
             {
-                var settings = ToolSettings(name);
+                var settings = PackageProxySettings.ForTool(name);
                 var values = settings.Select(setting => setting.Read()).ToArray();
                 if (name == "NuGet")
                     display.Description = "HTTP(S)  " + PackageProxySettings.Display(values[0][0]);
@@ -56,10 +52,11 @@ public partial class ForwardView
         string name = (string)((Button)sender).Tag;
         try
         {
+            if (!LocalProxyService.Instance.IsRunning) throw new InvalidOperationException(LocKey.Forward_StartFirst.Text());
             // Persist the chosen port so the applied tool address stays consistent after restart.
             SaveSettings();
             string address = LocalAddress();
-            foreach (var settings in ToolSettings(name)) settings.Apply(address);
+            PackageProxySettings.ApplyAll(PackageProxySettings.ForTool(name), address);
             ShowStatus(ToolResult(name), LocKey.Forward_Saved.Text());
         }
         catch (Exception ex) { ShowStatus(ToolResult(name), ex is FormatException ? LocKey.Forward_Upstream.Text() : ex.Message, false); }
@@ -71,7 +68,7 @@ public partial class ForwardView
         string name = (string)((Button)sender).Tag;
         try
         {
-            foreach (var settings in ToolSettings(name).Where(setting => setting.CanRestore)) settings.Restore();
+            PackageProxySettings.RestoreAll(PackageProxySettings.ForTool(name));
             ShowStatus(ToolResult(name), "");
         }
         catch (Exception ex) { ShowStatus(ToolResult(name), ex.Message, false); }
@@ -100,7 +97,7 @@ public partial class ForwardView
         try
         {
             string address = LocalAddress();
-            var settings = ToolSettings(name);
+            var settings = PackageProxySettings.ForTool(name);
             if (!LocalProxyService.Instance.IsRunning)
                 throw new InvalidOperationException(LocKey.Forward_Stopped.Text());
             if (settings.Any(setting => !string.Equals(setting.Read()[name == "NuGet" ? 0 : 1], address, StringComparison.OrdinalIgnoreCase)))
@@ -109,7 +106,8 @@ public partial class ForwardView
             string url = name == "NuGet" ? "https://api.nuget.org/v3/index.json"
                 : "https://registry.npmjs.org/is-number/latest";
             var probe = await ProbeAsync(address, url);
-            ShowStatus(result, probe.Message, probe.Success);
+            if (LocalProxyService.Instance.IsRunning && LocalAddress() == address)
+                ShowStatus(result, probe.Message, probe.Success);
         }
         catch (Exception ex) { ShowStatus(result, ex.Message, false); }
         finally { button.IsEnabled = true; }

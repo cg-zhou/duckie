@@ -64,7 +64,67 @@ internal sealed class PackageProxySettings
         }).ToArray();
     }
 
-    public void Apply(string address)
+    public static PackageProxySettings[] ForTool(string name) => name == "Yarn"
+        ? new[] { new PackageProxySettings(name), new PackageProxySettings(name, true) }
+        : new[] { new PackageProxySettings(name) };
+
+    public void Apply(string address) => ApplyAll(new[] { this }, address);
+    public void Restore() => RestoreAll(new[] { this });
+
+    internal static void ApplyAll(IEnumerable<PackageProxySettings> files, string address) =>
+        Change(files, (file, batch) => file.Apply(address, batch));
+
+    internal static void RestoreAll(IEnumerable<PackageProxySettings> files) =>
+        Change(files.Where(file => file.CanRestore), (file, batch) => file.Restore(batch));
+
+    // Keep undo data in memory only. Never replace a file edited after our write.
+    private sealed class Batch
+    {
+        private readonly Stack<Action> undo = new();
+        private static byte[] Bytes(string file) => File.Exists(file) ? File.ReadAllBytes(file) : null;
+
+        public void Replace(string file, byte[] next)
+        {
+            var before = Bytes(file);
+            if (next == null) File.Delete(file);
+            else WriteAtomic(file, next);
+            undo.Push(() =>
+            {
+                var current = Bytes(file);
+                if (current == null ? next != null : next == null || !current.SequenceEqual(next))
+                    throw new IOException("File changed during rollback: " + file);
+                if (before == null) File.Delete(file);
+                else WriteAtomic(file, before);
+            });
+        }
+
+        public void Rollback(Exception failure)
+        {
+            var errors = new List<Exception> { failure };
+            foreach (var action in undo)
+            {
+                try { action(); }
+                catch (Exception error) { errors.Add(error); }
+            }
+            if (errors.Count > 1) throw new AggregateException("Proxy rollback incomplete.", errors);
+        }
+    }
+
+    private static void Change(IEnumerable<PackageProxySettings> files, Action<PackageProxySettings, Batch> operation)
+    {
+        var batch = new Batch();
+        try
+        {
+            foreach (var file in files) operation(file, batch);
+        }
+        catch (Exception error)
+        {
+            batch.Rollback(error);
+            throw;
+        }
+    }
+
+    private void Apply(string address, Batch batch)
     {
         string[] expected = delimiter == null ? new[] { address, null, null } : new[] { address, address };
         string[] current = Read();
@@ -81,29 +141,17 @@ internal sealed class PackageProxySettings
         backup.Add(CreateValues("Applied", expected));
         var protectedBytes = System.Security.Cryptography.ProtectedData.Protect(
             Encoding.UTF8.GetBytes(backup.ToString()), null, System.Security.Cryptography.DataProtectionScope.CurrentUser);
-        WriteAtomic(path + ".duckie-proxy-backup", protectedBytes);
-        try { Write(expected); }
-        catch
-        {
-            // A failed write leaves the original configuration in place.
-            if (current.SequenceEqual(ReadBackupValues(backup, "Original"))) File.Delete(path + ".duckie-proxy-backup");
-            else
-            {
-                backup.Element("Applied").ReplaceWith(CreateValues("Applied", current));
-                WriteAtomic(path + ".duckie-proxy-backup", System.Security.Cryptography.ProtectedData.Protect(
-                    Encoding.UTF8.GetBytes(backup.ToString()), null, System.Security.Cryptography.DataProtectionScope.CurrentUser));
-            }
-            throw;
-        }
+        batch.Replace(path + ".duckie-proxy-backup", protectedBytes);
+        Write(expected, batch);
     }
 
-    public void Restore()
+    private void Restore(Batch batch)
     {
         var backup = ReadBackup();
         if (!Read().SequenceEqual(ReadBackupValues(backup, "Applied")))
             throw new IOException("The proxy settings changed outside Duckie. No settings were overwritten.");
-        Write(ReadBackupValues(backup, "Original"));
-        File.Delete(path + ".duckie-proxy-backup");
+        Write(ReadBackupValues(backup, "Original"), batch);
+        batch.Replace(path + ".duckie-proxy-backup", null);
     }
 
     private XElement ReadBackup() => XElement.Parse(Encoding.UTF8.GetString(System.Security.Cryptography.ProtectedData.Unprotect(
@@ -115,7 +163,7 @@ internal sealed class PackageProxySettings
     private static string[] ReadBackupValues(XElement backup, string name) =>
         backup.Element(name).Elements("Value").Select(value => (string)value.Attribute("value")).ToArray();
 
-    private void Write(string[] values)
+    private void Write(string[] values, Batch batch)
     {
         if (delimiter == null)
         {
@@ -131,7 +179,7 @@ internal sealed class PackageProxySettings
             }
             using var buffer = new MemoryStream();
             xml.Save(buffer, SaveOptions.DisableFormatting);
-            WriteAtomic(path, buffer.ToArray());
+            batch.Replace(path, buffer.ToArray());
             return;
         }
 
@@ -150,7 +198,7 @@ internal sealed class PackageProxySettings
             else if (line != null)
                 source += (source.Length > 0 && !source.EndsWith("\n") ? newline : "") + line + newline;
         }
-        WriteAtomic(path, Encoding.UTF8.GetBytes(source));
+        batch.Replace(path, Encoding.UTF8.GetBytes(source));
     }
 
     private static void WriteAtomic(string file, byte[] bytes)

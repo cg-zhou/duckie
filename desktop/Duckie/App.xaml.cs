@@ -50,7 +50,10 @@ public partial class App : Application
         var mainWindow = new MainWindow();
         MainWindow = mainWindow;
 
-        NotifyIconUtils.Initialize();
+        NotifyIconUtils.Initialize(() =>
+        {
+            if (ProxyExitGuard.Confirm()) ProxyExitGuard.Shutdown();
+        });
         NotifyIconUtils.RefreshContextMenu();
 
         HotKeyManager.RegisterServices();

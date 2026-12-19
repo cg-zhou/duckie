@@ -15,8 +15,11 @@ public class NotifyIconUtils
     private const string icoEmbeddedResourceName = "duck.ico";
     private static NotifyIcon notifyIcon;
 
-    public static void Initialize()
+    private static Action requestExit;
+
+    public static void Initialize(Action exit)
     {
+        requestExit = exit;
         notifyIcon = new NotifyIcon
         {
             Visible = true,
@@ -158,7 +161,7 @@ public class NotifyIconUtils
         });
         items.Add(languageMenuItem);
 
-        items.Add(new ToolStripMenuItem(LocKey.Tray_Exit.Text(), null, (s, e) => Environment.Exit(0)));
+        items.Add(new ToolStripMenuItem(LocKey.Tray_Exit.Text(), null, (s, e) => requestExit()));
     }
 
     private static void ApplyPac(Duckie.Shared.Services.UserConfigs.PacConfig pac)

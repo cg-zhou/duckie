@@ -119,6 +119,7 @@ internal static class UpdateService
 
     internal static void Install(string executable)
     {
+        if (!ProxyExitGuard.Confirm()) return;
         var directory = Path.GetDirectoryName(executable);
         var target = CurrentExecutable;
         // Test access before asking the running application to exit. Never request elevation.
@@ -129,7 +130,7 @@ internal static class UpdateService
         File.Copy(target, helper);
         File.WriteAllLines(Path.Combine(directory, "target.txt"), new[] { target, Process.GetCurrentProcess().Id.ToString() });
         Process.Start(new ProcessStartInfo(helper, "--apply-update") { UseShellExecute = false });
-        Application.Current.Shutdown();
+        ProxyExitGuard.Shutdown();
     }
 
     internal static bool RunHelper(string[] args)

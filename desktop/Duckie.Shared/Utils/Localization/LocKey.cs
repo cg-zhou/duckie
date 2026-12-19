@@ -90,6 +90,18 @@ public enum LocKey
     [En("Stopped")]
     Forward_Stopped,
 
+    [Cn("请先启动代理，再为工具应用配置。")]
+    [En("Start forwarding before applying tool settings.")]
+    Forward_StartFirst,
+
+    [Cn("以下工具有 Duckie 保存的代理备份：{0}。\n\n停止转发后，仍指向本地端口的工具将无法通过它联网。要先恢复原配置吗？\n\n是：恢复并继续　否：保留配置并继续　取消：返回")]
+    [En("Duckie has saved proxy settings for {0}.\n\nTools using the local port may lose connectivity when forwarding stops. Restore their original settings first?\n\nYes: restore and continue. No: keep settings and continue. Cancel: go back.")]
+    Forward_ConfirmStop,
+
+    [Cn("无法安全恢复代理配置，操作已取消。请在开发工具代理页面检查配置。")]
+    [En("Could not safely restore the proxy settings. Operation cancelled. Review Developer proxy settings.")]
+    Forward_RestoreFailed,
+
     [Cn("连接测试成功")]
     [En("Connection test succeeded")]
     Forward_Ready,
