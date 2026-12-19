@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8fafc">
-  <title>Duckie — 干净实用的工具集</title>
-  <meta name="description" content="浏览器里的图片处理与 ICO 导出，以及 Windows 桌面工具。">
+  <title>Duckie — Windows 开源工具箱与在线图片处理</title>
+  <meta name="description" content="切换 PAC、启动程序、配置开发工具代理，或在浏览器中处理图片、制作 ICO 图标。">
   <link rel="canonical" href="https://duckie.cg-zhou.top/">
   <link rel="icon" type="image/svg+xml" href="/assets/duck.svg">
-  <meta property="og:title" content="Duckie — 干净实用的工具集">
-  <meta property="og:description" content="浏览器里的图片处理与 ICO 导出，以及 Windows 桌面工具。">
+  <meta property="og:title" content="Duckie — Windows 开源工具箱与在线图片处理">
+  <meta property="og:description" content="切换 PAC、启动程序、配置开发工具代理，或在浏览器中处理图片、制作 ICO 图标。">
   <meta property="og:url" content="https://duckie.cg-zhou.top/">
   <meta property="og:type" content="website">
 </head>
@@ -18,38 +18,23 @@
     <header class="site-header">
       <a class="brand" href="/" aria-label="Duckie 首页"><img src="/assets/duck.svg" width="32" height="32" alt=""><span>Duckie<span class="brand-dot">.</span></span></a>
       <nav aria-label="主导航">
-        <a href="#tools">网页工具</a>
         <a href="#desktop">Windows 版</a>
+        <a href="#tools">网页工具</a>
+        <a href="#changes">更新记录</a>
         <a href="https://github.com/cg-zhou/duckie">GitHub</a>
       </nav>
     </header>
     <main>
-      <section class="home-intro" aria-labelledby="home-title">
-        <p class="eyebrow">DUCKIE TOOLKIT</p>
-        <h1 id="home-title">让日常操作，简单一点</h1>
-        <p class="home-lead">一些常用的小工具</p>
-      </section>
-      <section id="tools" class="feature-section online-tools" aria-labelledby="tools-title">
-        <div class="feature-copy">
-        <p class="feature-label">网页工具 · 即开即用</p>
-        <h2 id="tools-title">图片处理</h2>
-        <p class="desktop-intro">调整色彩、尺寸和方向，导出常用图片格式或 ICO 图标</p>
-        <a class="primary-action" href="/tools/pixel/">打开工具</a>
-        <p class="feature-note">图片在浏览器本地处理</p>
-        </div>
-        <div class="image-illustration" aria-hidden="true"><div class="image-frame"><div class="image-sun"></div><div class="image-hills"></div></div><div class="format-tags"><span>PNG</span><span>JPG</span><span>WEBP</span><span>ICO</span></div></div>
-      </section>
-      <div id="desktop" class="feature-section desktop-layout">
-      <section class="desktop-download" aria-labelledby="desktop-title">
-        <p class="feature-label">WINDOWS · 桌面工具</p>
-        <h2 id="desktop-title">Duckie Windows 版</h2>
-        <p class="desktop-intro">右键菜单、PAC、音量与快捷启动</p>
+      <section id="desktop" class="hero">
+        <div>
+          <h1>让日常操作，简单一点</h1>
+          <p class="lead">Duckie 是一款开源的 Windows 工具箱。<br>上班切换 PAC，随手打开常用程序。</p>
         <div class="download-actions">
           <a id="download" class="primary-action" href="https://github.com/cg-zhou/duckie/releases">下载 Windows 版（GitHub）</a>
           <a id="release-history" href="https://github.com/cg-zhou/duckie/releases" hidden>版本记录</a>
         </div>
         <p class="desktop-meta" id="release-note" hidden></p>
-        <p class="desktop-meta">Windows 11 · .NET Framework 4.8</p>
+        <p class="desktop-meta">解压后运行 Duckie.exe · Windows 11 · .NET Framework 4.8</p>
         <details class="integrity" id="integrity" hidden>
           <summary>SHA-256 校验</summary>
           <p class="desktop-meta">当前便携版未签名，可用下方校验值核对 ZIP 文件</p>
@@ -60,8 +45,22 @@
           </div>
           <span id="copy-status" role="status" class="sr-only"></span>
         </details>
+        </div>
+        <img class="mascot" src="/assets/duck.svg" alt="" width="190" height="190">
       </section>
-      <section aria-label="右键菜单功能预览">
+      <section class="features" aria-label="桌面功能">
+        <dl>
+          <dt>切换 PAC</dt>
+          <dd>保存常用的 PAC 地址，给不同的配置设好快捷键。到了公司，不用再翻系统设置。</dd>
+          <dt>快捷启动</dt>
+          <dd>把常用程序放进启动列表，用快捷键打开。</dd>
+          <dt>开发工具代理</dt>
+          <dd>集中配置 npm、Yarn 和 NuGet 的本地转发，测试连接，排查代理认证问题。</dd>
+          <dt>音量控制</dt>
+          <dd>给音量调节设一组顺手的快捷键。</dd>
+        </dl>
+        <div class="menus">
+          <h2>右键菜单，选你习惯的那种</h2>
         <div class="menu-pair">
           <figure>
             <figcaption>经典菜单</figcaption>
@@ -72,9 +71,26 @@
             <img src="/assets/windows-11.png" width="258" height="354" alt="Windows 11 右键菜单，底部提供显示更多选项">
           </figure>
         </div>
+        </div>
       </section>
-    </div>
+      <section id="tools" class="feature-section online-tools" aria-labelledby="tools-title">
+        <div class="feature-copy">
+        <p class="feature-label">网页工具 · 即开即用</p>
+        <h2 id="tools-title">图片处理</h2>
+        <p class="desktop-intro">调整色彩、尺寸和方向，导出常用图片格式或 ICO 图标</p>
+        <a class="primary-action" href="/tools/pixel/">打开图片工具</a>
+        <p class="feature-note">图片只在浏览器里处理，不会上传。</p>
+        </div>
+        <div class="image-illustration" aria-hidden="true"><div class="image-frame"><div class="image-sun"></div><div class="image-hills"></div></div><div class="format-tags"><span>PNG</span><span>JPG</span><span>WEBP</span><span>ICO</span></div></div>
+      </section>
+      <section class="changes" id="changes">
+        <h2>最近更新</h2>
+        <a href="https://github.com/cg-zhou/duckie/releases/tag/v0.12.5"><strong>v0.12.5</strong> 改进代理连接测试和身份认证，支持两种 Yarn 配置格式。</a>
+        <a href="https://github.com/cg-zhou/duckie/releases/tag/v0.12.4"><strong>v0.12.4</strong> 调整代理设置和更新页面。</a>
+        <a href="https://github.com/cg-zhou/duckie/releases/tag/v0.12.3"><strong>v0.12.3</strong> 加宽默认窗口，给设置项多留一点空间。</a>
+      </section>
     </main>
+    <footer>用着顺手的话，欢迎在 GitHub 上给 Duckie 点个 Star。 <a href="https://github.com/cg-zhou/duckie">☆ Star on GitHub</a></footer>
   </div>
   <script type="module" src="/src/main.js"></script>
 </body>
