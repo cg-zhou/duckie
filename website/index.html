@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8fafc">
-  <title>Duckie — Windows 开源工具箱与在线图片处理</title>
-  <meta name="description" content="切换 PAC、启动程序、配置开发工具代理，或在浏览器中处理图片、制作 ICO 图标。">
+  <title>Duckie — Windows 系统直达与在线图片处理</title>
+  <meta name="description" content="从托盘直接打开环境变量、网络适配器等 Windows 工具。Duckie 开源免安装，支持 PAC 切换、快捷启动和开发工具代理，还提供在线图片处理。">
   <link rel="canonical" href="https://duckie.cg-zhou.top/">
   <link rel="icon" type="image/svg+xml" href="/assets/duck.svg">
-  <meta property="og:title" content="Duckie — Windows 开源工具箱与在线图片处理">
-  <meta property="og:description" content="切换 PAC、启动程序、配置开发工具代理，或在浏览器中处理图片、制作 ICO 图标。">
+  <meta property="og:title" content="Duckie — Windows 系统直达与在线图片处理">
+  <meta property="og:description" content="从托盘直接打开环境变量、网络适配器等 Windows 工具。Duckie 开源免安装，支持 PAC 切换、快捷启动和开发工具代理，还提供在线图片处理。">
   <meta property="og:url" content="https://duckie.cg-zhou.top/">
   <meta property="og:type" content="website">
 </head>
@@ -27,14 +27,14 @@
     <main>
       <section id="desktop" class="hero">
         <div>
-          <h1>让日常操作，简单一点</h1>
-          <p class="lead">Duckie 是一款开源的 Windows 工具箱。<br>上班切换 PAC，随手打开常用程序。</p>
+          <h1>Windows 常用设置，<br>从托盘直接打开</h1>
+          <p class="lead">Duckie 收录了 24 个系统工具。右键点击托盘里的小黄鸭，选择「系统直达」，就能打开环境变量、网络适配器、事件查看器和卸载程序。</p>
         <div class="download-actions">
           <a id="download" class="primary-action" href="https://github.com/cg-zhou/duckie/releases">下载 Windows 版（GitHub）</a>
           <a id="release-history" href="https://github.com/cg-zhou/duckie/releases" hidden>版本记录</a>
         </div>
         <p class="desktop-meta" id="release-note" hidden></p>
-        <p class="desktop-meta">解压后运行 Duckie.exe · Windows 11 · .NET Framework 4.8</p>
+        <p class="desktop-meta">开源免安装，解压后运行 Duckie.exe<br>Windows 11 · .NET Framework 4.8</p>
         <details class="integrity" id="integrity" hidden>
           <summary>SHA-256 校验</summary>
           <p class="desktop-meta">当前便携版未签名，可用下方校验值核对 ZIP 文件</p>
@@ -46,7 +46,10 @@
           <span id="copy-status" role="status" class="sr-only"></span>
         </details>
         </div>
-        <img class="mascot" src="/assets/duck.svg" alt="" width="190" height="190">
+        <figure class="shortcut-preview">
+          <img src="/assets/shortcuts.png" alt="系统直达的四个默认收藏及其 Windows 原生图标" width="1020" height="364">
+          <figcaption>点星标，把常用工具放进托盘菜单。<br>支持中文、英文和命令搜索，输入 <kbd>ncpa</kbd> 就能找到网络适配器。</figcaption>
+        </figure>
       </section>
       <section class="features" aria-label="桌面功能">
         <dl>
@@ -85,9 +88,9 @@
       </section>
       <section class="changes" id="changes">
         <h2>最近更新</h2>
-        <a href="https://github.com/cg-zhou/duckie/releases/tag/v0.12.5"><strong>v0.12.5</strong> 改进代理连接测试和身份认证，支持两种 Yarn 配置格式。</a>
-        <a href="https://github.com/cg-zhou/duckie/releases/tag/v0.12.4"><strong>v0.12.4</strong> 调整代理设置和更新页面。</a>
-        <a href="https://github.com/cg-zhou/duckie/releases/tag/v0.12.3"><strong>v0.12.3</strong> 加宽默认窗口，给设置项多留一点空间。</a>
+        <a href="https://github.com/cg-zhou/duckie/releases/tag/v0.14.1"><strong>v0.14.1</strong> 系统直达和托盘收藏用上了 Windows 原生图标，单文件 Duckie.exe 仅 341 KiB。</a>
+        <a href="https://github.com/cg-zhou/duckie/releases/tag/v0.14.0"><strong>v0.14.0</strong> 新增系统直达，支持搜索 24 个 Windows 工具，并收藏到托盘。</a>
+        <a href="https://github.com/cg-zhou/duckie/releases/tag/v0.13.0"><strong>v0.13.0</strong> 停止转发或退出时可恢复原代理配置，重新打开时回到上次使用的工具页。</a>
       </section>
     </main>
     <footer>用着顺手的话，欢迎在 GitHub 上给 Duckie 点个 Star。 <a href="https://github.com/cg-zhou/duckie">☆ Star on GitHub</a></footer>

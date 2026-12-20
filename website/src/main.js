@@ -18,7 +18,8 @@ try {
     document.querySelector('#release-history').hidden = false;
     const releaseNote = document.querySelector('#release-note');
     releaseNote.hidden = false;
-    releaseNote.textContent = `v${data.version} · ZIP ${(data.size / 1024).toFixed(0)} KB`;
+    const executable = data.version === '0.14.1' ? ' · EXE 341 KiB' : '';
+    releaseNote.textContent = `v${data.version}${executable} · ZIP ${(data.size / 1024).toFixed(0)} KiB`;
     document.querySelector('#checksum').textContent = data.sha256;
     document.querySelector('#checksum-link').href = data.checksumUrl;
     document.querySelector('#integrity').hidden = false;

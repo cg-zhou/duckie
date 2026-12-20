@@ -128,9 +128,21 @@
 body { background: #fcfcf9; color: #232c30; }
 .page-shell { width: min(980px, calc(100% - 40px)); padding-bottom: 36px; }
 .hero, .features { display: grid; align-items: center; gap: 5%; }
-.hero { grid-template-columns: 1fr 25%; padding: 44px 0 62px; }
-.mascot { width: 85%; height: auto; transform: rotate(8deg); }
-h1 { font-size: clamp(1.7rem, 4.3vw, 2.85rem); }
+.hero { grid-template-columns: 44% 51%; padding: 32px 0 58px; }
+.shortcut-preview { margin: 0; }
+.shortcut-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-sizing: border-box;
+  border: 1px solid #dbe2ea;
+  border-radius: 16px;
+  background: #f1f5f9;
+  box-shadow: 0 14px 32px #24344910;
+}
+.shortcut-preview figcaption { margin-top: 20px; line-height: 1.8; color: #525d62; font-size: .9rem; }
+.shortcut-preview kbd { background: #fff1c6; padding: 2px 5px; border-radius: 4px; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.65rem); }
 .lead, dd, .changes a, footer { line-height: 1.8; color: #525d62; }
 .lead { margin: 18px 0 26px; }
 .primary-action { background: #ffcc46; color: #241e10; padding: 12px 20px; }
@@ -149,7 +161,8 @@ footer a { font-weight: 650; }
 @media (max-width: 740px) {
   .hero, .features { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .hero { padding: 12px 0 32px; }
-  .mascot { display: none; }
+  h1 { font-size: clamp(1.45rem, 7.5vw, 2.35rem); }
+  .shortcut-preview { max-width: 540px; }
   .changes a { gap: 12px; }
   .site-header nav { gap: 12px; font-size: .82rem; }
 }
