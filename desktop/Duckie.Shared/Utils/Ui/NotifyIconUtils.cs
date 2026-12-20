@@ -1,3 +1,4 @@
+using Duckie.Shared.Services.UserConfigs;
 using Duckie.Shared.Utils.Drawing;
 using Duckie.Shared.Utils.Drawing.Ico;
 using Duckie.Services.PacManager;
@@ -115,6 +116,15 @@ public class NotifyIconUtils
 
         items.Add(new ToolStripMenuItem(LocKey.AppTitle.Text(), null, (s, e) => UiUtils.BeginInvoke(() => (AppEnv.MainWindow as IMainWindow)?.ToggleWindow())));
         items.Add(new ToolStripSeparator());
+
+        var shortcuts = new ToolStripMenuItem(LocKey.Shortcuts_Title.Text());
+        foreach (var tool in SystemShortcut.Favorites(UserConfigService.Get()))
+            shortcuts.DropDownItems.Add(tool.Name, null, (_, _) => tool.Open());
+        if (shortcuts.DropDownItems.Count > 0)
+            shortcuts.DropDownItems.Add(new ToolStripSeparator());
+        shortcuts.DropDownItems.Add(LocKey.Shortcuts_More.Text(), null, (_, _) =>
+            UiUtils.BeginInvoke(() => (AppEnv.MainWindow as IMainWindow)?.ShowSystemShortcuts()));
+        items.Add(shortcuts);
 
         var pacMenuItem = new ToolStripMenuItem(LocKey.Tray_SetPac.Text());
         var currentPacUri = RegistryUtils.Pac.Get();

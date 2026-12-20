@@ -1,0 +1,55 @@
+<UserControl x:Class="Duckie.Views.SystemShortcutsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Duckie.Shared.Utils.Localization;assembly=Duckie.Shared"
+             FontFamily="{StaticResource DesignFontFamily}">
+    <DockPanel MaxWidth="{StaticResource DesignPageWidth}" Margin="{StaticResource DesignPageMargin}">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+            <Grid DockPanel.Dock="Right" Width="240">
+                <TextBox x:Name="Search" Style="{StaticResource DesignInput}"
+                         AutomationProperties.Name="{loc:Localize Shortcuts_Search}"
+                         TextChanged="SearchChanged" KeyDown="SearchKeyDown"/>
+                <TextBlock Text="{loc:Localize Shortcuts_Search}" Style="{StaticResource DesignDescription}"
+                           Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                           x:Name="Hint"/>
+            </Grid>
+            <TextBlock Style="{StaticResource DesignPageTitle}" Margin="0" VerticalAlignment="Center"
+                       Text="{loc:Localize Shortcuts_Title}"/>
+        </DockPanel>
+        <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <ItemsControl x:Name="Groups">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,0,16">
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource DesignSectionTitle}"/>
+                                <ItemsControl ItemsSource="{Binding Tools}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource DesignCard}" Margin="0,0,8,8">
+                                                <DockPanel Margin="4">
+                                                    <Button DockPanel.Dock="Right" Style="{StaticResource DesignQuietButton}"
+                                                            Tag="{Binding Tool}" Click="ToggleFavorite" ToolTip="{Binding Action}"
+                                                            AutomationProperties.Name="{Binding Action}" FontSize="18"
+                                                            Content="{Binding Star}"/>
+                                                    <Button Style="{StaticResource DesignQuietButton}" Tag="{Binding Tool}" Click="OpenTool"
+                                                            ToolTip="{Binding Tool.Command}" AutomationProperties.Name="{Binding Tool.Name}">
+                                                        <TextBlock Style="{StaticResource DesignRowTitle}" Text="{Binding Tool.Name}"/>
+                                                    </Button>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="Empty" Style="{StaticResource DesignDescription}" Text="{loc:Localize Shortcuts_Empty}"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

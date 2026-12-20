@@ -3,4 +3,5 @@
 public interface IMainWindow
 {
     void ToggleWindow();
+    void ShowSystemShortcuts();
 }

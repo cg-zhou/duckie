@@ -2,6 +2,50 @@ namespace Duckie.Shared.Utils.Localization;
 
 public enum LocKey
 {
+    [Cn("系统直达")]
+    [En("System shortcuts")]
+    Shortcuts_Title,
+
+    [Cn("全部系统工具")]
+    [En("All system tools")]
+    Shortcuts_More,
+
+    [Cn("搜索名称或命令")]
+    [En("Search names or commands")]
+    Shortcuts_Search,
+
+    [Cn("没有匹配的系统工具")]
+    [En("No matching tools")]
+    Shortcuts_Empty,
+
+    [Cn("收藏到托盘")]
+    [En("Add to tray")]
+    Shortcuts_Pin,
+
+    [Cn("取消收藏")]
+    [En("Remove from tray")]
+    Shortcuts_Unpin,
+
+    [Cn("常用")]
+    [En("Favorites")]
+    Shortcuts_Favorites,
+
+    [Cn("系统管理")]
+    [En("System administration")]
+    Shortcuts_System,
+
+    [Cn("网络")]
+    [En("Network")]
+    Shortcuts_Network,
+
+    [Cn("应用和设备")]
+    [En("Apps and devices")]
+    Shortcuts_Apps,
+
+    [Cn("诊断和维护")]
+    [En("Diagnostics and maintenance")]
+    Shortcuts_Diagnostics,
+
     [Cn("开发工具代理")]
     [En("Developer proxy")]
     Forward_Title,

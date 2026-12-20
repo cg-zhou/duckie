@@ -122,6 +122,15 @@ public partial class MainWindow : Window, IMainWindow
         }
     }
 
+    public void ShowSystemShortcuts()
+    {
+        var model = navModels.Single(m => m.NavView is SystemShortcutsNavView);
+        RefreshNavMenu(model.NavMenuItem);
+        RememberTool(model.NavView);
+        ShowWindow();
+        ((SystemShortcutsView)model.UserControl).ResetSearch();
+    }
+
     public void ToggleWindow()
     {
         if (Visibility == Visibility.Visible && WindowState != WindowState.Minimized)
