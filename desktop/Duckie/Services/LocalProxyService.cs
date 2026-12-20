@@ -13,6 +13,7 @@ internal sealed partial class LocalProxyService : IDisposable
     public static LocalProxyService Instance { get; } = new();
     private readonly ConcurrentDictionary<TcpClient, byte> clients = new();
     private TcpListener listener;
+    internal int? ListeningPort => (listener?.LocalEndpoint as IPEndPoint)?.Port;
     public bool IsRunning => listener != null;
     public void RecordError(string message) => LastError = message;
     public string LastError { get; private set; } = "";

@@ -670,5 +670,129 @@ public enum LocKey
 
     [Cn("已复制地址")]
     [En("Address copied")]
-    PAC_AddressCopied
+    PAC_AddressCopied,
+
+    [Cn("网络概览")]
+    [En("Network overview")]
+    Network_Title,
+
+    [Cn("刷新")]
+    [En("Refresh")]
+    Network_Refresh,
+
+    [Cn("网络连接")]
+    [En("Network connections")]
+    Network_Adapters,
+
+    [Cn("代理服务")]
+    [En("Proxy services")]
+    Network_Proxies,
+
+    [Cn("应用网络")]
+    [En("Application connections")]
+    Network_Apps,
+
+    [Cn("管理关注的应用与本地代理")]
+    [En("Manage watched apps and local proxies")]
+    Network_Edit,
+
+    [Cn("进程名，用逗号分隔，如 codex, msedge")]
+    [En("Process names separated by commas, e.g. codex, msedge")]
+    Network_AppHint,
+
+    [Cn("本地代理，用逗号分隔，如 8100=Mihomo, 8200=Duckie")]
+    [En("Local proxies separated by commas, e.g. 8100=Mihomo, 8200=Duckie")]
+    Network_PortHint,
+
+    [Cn("保存")]
+    [En("Save")]
+    Network_Save,
+
+    [Cn("检查代理名称和端口（1–65535），端口不能重复。")]
+    [En("Check proxy names and ports (1–65535). Ports must be unique.")]
+    Network_Invalid,
+
+    [Cn("无法刷新，显示的可能是旧数据。")]
+    [En("Refresh failed. Data may be stale.")]
+    Network_Failed,
+
+    [Cn("无法保存网络概览偏好。")]
+    [En("Could not save network preferences.")]
+    Network_SaveError,
+
+    [Cn("无法读取偏好，已使用默认值。")]
+    [En("Could not read preferences. Using defaults.")]
+    Network_LoadError,
+
+    [Cn("每 5 秒刷新 TCP 连接 · {0}")]
+    [En("TCP connections updated every 5 seconds · {0}")]
+    Network_Time,
+
+    [Cn("已连接")]
+    [En("Connected")]
+    Network_Up,
+
+    [Cn("未连接")]
+    [En("Disconnected")]
+    Network_Down,
+
+    [Cn("显示离线网卡")]
+    [En("Show offline adapters")]
+    Network_ShowOffline,
+
+    [Cn("暂无记录")]
+    [En("No entries")]
+    Network_Empty,
+
+    [Cn("网关")]
+    [En("Gateway")]
+    Network_Gateway,
+
+    [Cn("候选服务")]
+    [En("Possible proxy")]
+    Network_Candidate,
+
+    [Cn("监听中")]
+    [En("Listening")]
+    Network_Listening,
+
+    [Cn("未见监听")]
+    [En("No listener found")]
+    Network_Missing,
+
+    [Cn("未见匹配连接")]
+    [En("No matching connections")]
+    Network_Idle,
+
+    [Cn("未运行")]
+    [En("Not running")]
+    Network_Stopped,
+
+    [Cn("候选服务来自关注应用的本地连接或 Duckie 的代理环境变量。监听不代表代理可用。")]
+    [En("Candidates come from watched apps’ local connections or Duckie’s proxy environment variables. A listener does not confirm proxy availability.")]
+    Network_Notes,
+
+    [Cn("同一服务进程使用的网卡，无法确认单个请求的出口")]
+    [En("Interfaces used by the service process. The route of an individual request is unknown")]
+    Network_Via,
+
+    [Cn("本地连接")]
+    [En("Local connections")]
+    Network_Local,
+
+    [Cn("按 TCP 本地地址匹配网卡，无法判断是否经过远端代理。")]
+    [En("Matched by local TCP address. Remote proxy use is unknown.")]
+    Network_Source,
+
+    [Cn("按端口标记，实际监听进程")]
+    [En("Label assigned by port. Listening process")]
+    Network_Manual,
+
+    [Cn("在上方管理关注的应用，添加进程名。")]
+    [En("Add a process name under Manage watched apps.")]
+    Network_NoApp,
+
+    [Cn("正在读取网络连接…")]
+    [En("Reading network connections…")]
+    Network_Loading,
 }
