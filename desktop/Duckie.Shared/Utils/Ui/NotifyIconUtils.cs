@@ -41,6 +41,7 @@ public class NotifyIconUtils
         SetIcon(null);
         notifyIcon?.Dispose();
         notifyIcon = null;
+        foreach (var tool in SystemShortcut.All) tool.ReleaseIcon();
     }
 
     private static void OnLanguageChanged(object sender, EventArgs e)
@@ -119,7 +120,7 @@ public class NotifyIconUtils
 
         var shortcuts = new ToolStripMenuItem(LocKey.Shortcuts_Title.Text());
         foreach (var tool in SystemShortcut.Favorites(UserConfigService.Get()))
-            shortcuts.DropDownItems.Add(tool.Name, null, (_, _) => tool.Open());
+            shortcuts.DropDownItems.Add(tool.Name, tool.TrayIcon, (_, _) => tool.Open());
         if (shortcuts.DropDownItems.Count > 0)
             shortcuts.DropDownItems.Add(new ToolStripSeparator());
         shortcuts.DropDownItems.Add(LocKey.Shortcuts_More.Text(), null, (_, _) =>

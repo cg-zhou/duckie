@@ -4,6 +4,10 @@ using Duckie.Shared.Utils.Ui;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
+using System.Windows.Media.Imaging;
 
 namespace Duckie.Shared;
 
@@ -64,6 +68,68 @@ public sealed class SystemShortcut
             ["rundll32.exe", "ncpa.cpl", "eventvwr.msc", "appwiz.cpl"];
         return ids.Distinct().Select(id => All.FirstOrDefault(tool => tool.Target == id))
             .Where(tool => tool != null).ToArray();
+    }
+
+    // Only accessed by the WPF and tray menus on the application UI thread.
+    private BitmapSource pageIcon;
+    private Bitmap trayIcon;
+    private bool iconLoaded;
+
+    public BitmapSource PageIcon
+    {
+        get
+        {
+            LoadIcon();
+            return pageIcon;
+        }
+    }
+
+    internal Bitmap TrayIcon
+    {
+        get
+        {
+            LoadIcon();
+            return trayIcon;
+        }
+    }
+
+    private void LoadIcon()
+    {
+        if (iconLoaded) return;
+        iconLoaded = true;
+
+        // Shell commands and URI targets have no associated tool icon of their own.
+        string file = Target switch
+        {
+            "rundll32.exe" => "sysdm.cpl",
+            "ms-settings:network-proxy" => "inetcpl.cpl",
+            "ms-settings:appsfeatures" => "appwiz.cpl",
+            "ms-settings:startupapps" => "taskmgr.exe",
+            _ => Target
+        };
+        try
+        {
+            using var icon = Icon.ExtractAssociatedIcon(Path.Combine(Environment.SystemDirectory, file));
+            if (icon == null) return;
+            pageIcon = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, System.Windows.Int32Rect.Empty,
+                BitmapSizeOptions.FromEmptyOptions());
+            pageIcon.Freeze();
+            using var bitmap = icon.ToBitmap();
+            trayIcon = new Bitmap(bitmap, 16, 16);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException
+            or ExternalException or InvalidOperationException or NotSupportedException)
+        {
+            Trace.TraceWarning($"Cannot load icon for {file}: {ex.Message}");
+        }
+    }
+
+    internal void ReleaseIcon()
+    {
+        trayIcon?.Dispose();
+        trayIcon = null;
+        pageIcon = null;
+        iconLoaded = false;
     }
 
     public void Open()
