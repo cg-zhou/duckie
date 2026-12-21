@@ -1,3 +1,4 @@
+using Duckie.Shared.Services.UserConfigs;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Net;
@@ -8,21 +9,21 @@ namespace Duckie.Services;
 
 internal sealed partial class LocalProxyService : IDisposable
 {
-    // Use a stable application identity for upstream authentication and diagnostics.
-    private const string ConnectUserAgent = "Duckie/1.0";
     public static LocalProxyService Instance { get; } = new();
     private readonly ConcurrentDictionary<TcpClient, byte> clients = new();
     private TcpListener listener;
-    internal int? ListeningPort => (listener?.LocalEndpoint as IPEndPoint)?.Port;
     public bool IsRunning => listener != null;
     public void RecordError(string message) => LastError = message;
     public string LastError { get; private set; } = "";
 
-    public void Start(string address, int port)
+    public void Start(string address, int port, bool windowsAuth = true, string agent = NetworkSettings.BrowserAgent)
     {
-        if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme != "http" ||
+        Uri uri = null;
+        if (agent != null && (string.IsNullOrWhiteSpace(agent) || agent.Any(c => c < 32 || c > 126)))
+            throw new ArgumentException("Invalid User-Agent.");
+        if (address != null && (!Uri.TryCreate(address, UriKind.Absolute, out uri) || uri.Scheme != "http" ||
             !string.IsNullOrEmpty(uri.UserInfo) || uri.AbsolutePath != "/" ||
-            !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
+            !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) || (uri.IsLoopback && uri.Port == port)))
             throw new ArgumentException("Enter an HTTP upstream address without credentials or a path.");
         if (port < 1024 || port > 65535) throw new ArgumentException("Local port must be between 1024 and 65535.");
         if (IsRunning) throw new InvalidOperationException("Stop the running forwarder first.");
@@ -30,7 +31,7 @@ internal sealed partial class LocalProxyService : IDisposable
         server.Start();
         listener = server;
         LastError = "";
-        _ = AcceptAsync(server, uri);
+        _ = AcceptAsync(server, uri, windowsAuth, agent);
     }
 
     public void Dispose()
@@ -41,16 +42,16 @@ internal sealed partial class LocalProxyService : IDisposable
         foreach (var client in clients.Keys) client.Dispose();
     }
 
-    private async Task AcceptAsync(TcpListener server, Uri proxy)
+    private async Task AcceptAsync(TcpListener server, Uri proxy, bool windowsAuth, string agent)
     {
         try
         {
             while (listener == server)
             {
-                var client = await server.AcceptTcpClientAsync();
+                var client = await server.AcceptTcpClientAsync().ConfigureAwait(false);
                 if (listener != server) { client.Dispose(); break; }
                 clients.TryAdd(client, 0);
-                _ = ForwardAsync(client, proxy);
+                _ = ForwardAsync(client, proxy, windowsAuth, agent);
             }
         }
         catch (ObjectDisposedException) { }
@@ -60,7 +61,7 @@ internal sealed partial class LocalProxyService : IDisposable
         }
     }
 
-    private async Task ForwardAsync(TcpClient client, Uri proxy)
+    private async Task ForwardAsync(TcpClient client, Uri proxy, bool windowsAuth, string agent)
     {
         bool tunnelStarted = false;
         using (client)
@@ -77,63 +78,27 @@ internal sealed partial class LocalProxyService : IDisposable
                 // HTTPS clients retain end-to-end TLS. Duckie never installs a certificate.
                 if (request[0] != "CONNECT")
                 {
-                    tunnelStarted = await ForwardHttpAsync(input, proxy, request, header);
+                    tunnelStarted = await ForwardHttpAsync(input, proxy, request, header, windowsAuth, agent);
                     return;
                 }
                 if (!Uri.TryCreate("https://" + request[1], UriKind.Absolute, out var target) ||
                     target.Port < 1 || target.UserInfo.Length != 0 || target.AbsolutePath != "/")
                     throw new IOException("Invalid CONNECT target.");
-                var connecting = remote.ConnectAsync(proxy.Host, proxy.Port);
+                var destination = proxy ?? target;
+                var connecting = remote.ConnectAsync(destination.DnsSafeHost, destination.Port);
                 if (await Task.WhenAny(connecting, Task.Delay(10000)) != connecting)
                     throw new IOException("Upstream connection timed out.");
                 await connecting;
                 var output = remote.GetStream();
-                string authority = $"{target.Host}:{target.Port}";
-                using (var authentication = new WindowsProxyAuthentication())
-                {
-                    string token = null;
-                    for (int attempt = 0; attempt < 3; attempt++)
-                    {
-                        string authorization = token == null ? "" : "Proxy-Authorization: NTLM " + token + "\r\n";
-                        await WriteAsync(output, "CONNECT " + authority + " HTTP/1.1\r\nHost: " + authority +
-                            "\r\nProxy-Connection: Keep-Alive\r\nUser-Agent: " + ConnectUserAgent + "\r\n" + authorization + "\r\n");
-                        string response = await ReadHeaderAsync(output);
-                        string[] lines = response.Split(new[] { "\r\n" }, StringSplitOptions.None);
-                        string[] status = lines[0].Split(' ');
-                        if (status.Length > 1 && status[1] == "200")
-                        {
-                            await ReplyAsync(input, "200 Connection Established");
-                            tunnelStarted = true;
-                            var sending = input.CopyToAsync(output);
-                            var receiving = output.CopyToAsync(input);
-                            await Task.WhenAny(sending, receiving);
-                            client.Dispose();
-                            remote.Dispose();
-                            try { await Task.WhenAll(sending, receiving); } catch (IOException) { } catch (ObjectDisposedException) { }
-                            return;
-                        }
-                        if (status.Length < 2 || status[1] != "407")
-                            throw new IOException("Upstream CONNECT failed: " + lines[0]);
-                        string challenge = lines.FirstOrDefault(line =>
-                            line.StartsWith("Proxy-Authenticate: NTLM", StringComparison.OrdinalIgnoreCase));
-                        if (challenge == null) throw new IOException("Upstream did not offer NTLM.");
-                        if (lines.Any(line => line.Equals("Connection: close", StringComparison.OrdinalIgnoreCase)))
-                            throw new IOException("Upstream closed the NTLM connection.");
-                        string lengthHeader = lines.FirstOrDefault(line => line.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase));
-                        if (lengthHeader == null || !int.TryParse(lengthHeader.Substring(15).Trim(), out int length) || length < 0 || length > 1024 * 1024)
-                            throw new IOException("Unsupported NTLM response body framing.");
-                        byte[] body = new byte[4096];
-                        while (length > 0)
-                        {
-                            int read = await ReadWithTimeoutAsync(output, body, Math.Min(body.Length, length));
-                            if (read == 0) throw new EndOfStreamException();
-                            length -= read;
-                        }
-                        string encoded = challenge.Substring("Proxy-Authenticate: NTLM".Length).Trim();
-                        token = authentication.NextToken(encoded.Length == 0 ? null : encoded, proxy.Host);
-                    }
-                    throw new IOException("Windows authentication was rejected by the upstream proxy.");
-                }
+                if (proxy != null) await OpenTunnelAsync(output, target, proxy, windowsAuth, agent);
+                await ReplyAsync(input, "200 Connection Established");
+                tunnelStarted = true;
+                var sending = input.CopyToAsync(output);
+                var receiving = output.CopyToAsync(input);
+                await Task.WhenAny(sending, receiving);
+                client.Dispose();
+                remote.Dispose();
+                try { await Task.WhenAll(sending, receiving); } catch (IOException) { } catch (ObjectDisposedException) { }
             }
             catch (Exception ex)
             {
@@ -146,6 +111,49 @@ internal sealed partial class LocalProxyService : IDisposable
                 clients.TryRemove(client, out _);
                 clients.TryRemove(remote, out _);
             }
+        }
+    }
+
+    private static async Task OpenTunnelAsync(Stream output, Uri target, Uri proxy, bool windowsAuth, string agent)
+    {
+        string authority = $"{target.Host}:{target.Port}";
+        using (var authentication = windowsAuth ? new WindowsProxyAuthentication() : null)
+        {
+            string token = null;
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                string authorization = token == null ? "" : "Proxy-Authorization: NTLM " + token + "\r\n";
+                await WriteAsync(output, "CONNECT " + authority + " HTTP/1.1\r\nHost: " + authority +
+                    "\r\nProxy-Connection: Keep-Alive\r\n" + (agent == null ? "" : "User-Agent: " + agent + "\r\n") + authorization + "\r\n");
+                string response = await ReadHeaderAsync(output);
+                string[] lines = response.Split(new[] { "\r\n" }, StringSplitOptions.None);
+                string[] status = lines[0].Split(' ');
+                if (status.Length > 1 && status[1] == "200")
+                {
+                    return;
+                }
+                if (status.Length < 2 || status[1] != "407")
+                    throw new IOException("Upstream CONNECT failed: " + lines[0]);
+                if (!windowsAuth) throw new IOException("Proxy authentication required.");
+                string challenge = lines.FirstOrDefault(line =>
+                    line.StartsWith("Proxy-Authenticate: NTLM", StringComparison.OrdinalIgnoreCase));
+                if (challenge == null) throw new IOException("Upstream did not offer NTLM.");
+                if (lines.Any(line => line.Equals("Connection: close", StringComparison.OrdinalIgnoreCase)))
+                    throw new IOException("Upstream closed the NTLM connection.");
+                string lengthHeader = lines.FirstOrDefault(line => line.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase));
+                if (lengthHeader == null || !int.TryParse(lengthHeader.Substring(15).Trim(), out int length) || length < 0 || length > 1024 * 1024)
+                    throw new IOException("Unsupported NTLM response body framing.");
+                byte[] body = new byte[4096];
+                while (length > 0)
+                {
+                    int read = await ReadWithTimeoutAsync(output, body, Math.Min(body.Length, length));
+                    if (read == 0) throw new EndOfStreamException();
+                    length -= read;
+                }
+                string encoded = challenge.Substring("Proxy-Authenticate: NTLM".Length).Trim();
+                token = authentication.NextToken(encoded.Length == 0 ? null : encoded, proxy.Host);
+            }
+            throw new IOException("Windows authentication was rejected by the upstream proxy.");
         }
     }
 

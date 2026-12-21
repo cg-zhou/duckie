@@ -1,242 +1,257 @@
+using Duckie.Shared.Utils.Ui;
+using Duckie.Shared.Services.UserConfigs;
 using Duckie.Services;
-using Duckie.Shared;
-using Duckie.Shared.Utils;
 using Duckie.Shared.Utils.Localization;
-using Duckie.Shared.Views.Common;
-using System.IO;
-using System.Net.NetworkInformation;
+using System.Net;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
-using System.Windows.Threading;
+using Duckie.Shared.Views.Common;
+using static Duckie.Services.NetworkRoutes;
 using static Duckie.Shared.Utils.Localization.LocKey;
-using static Duckie.Shared.Utils.Localization.LocUtils;
 
 namespace Duckie.Views;
 
-public class NetworkNavView : INavView
-{
-    public IconType IconType => IconType.Earth;
-    public LocKey NameLocKey => Network_Title;
-    public NavMenuPosition NavMenuPosition => NavMenuPosition.Top;
-    public int NavMenuOrder => 0;
-    public UserControl CreateView() => new NetworkView();
-}
-
 public partial class NetworkView : UserControl
 {
-    private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(5) };
-    private NetworkPreferences preferences = new();
-    private bool busy;
-    private static string FileName => Path.Combine(AppUtils.AppDataFolder, "network-overview.txt");
+    private NetworkSettings settings;
+    private string editing;
+    private static LocalProxyService Proxy => LocalProxyService.Instance;
 
     public NetworkView()
     {
         InitializeComponent();
-        foreach (var panel in new[] { AdaptersList, ProxiesList, AppsList })
-            panel.SizeChanged += (_, _) =>
+        Upstream.SelectionChanged += (_, _) => Auth.IsEnabled = Upstream.SelectedValue as string != Direct;
+        IsVisibleChanged += (_, _) => { if (IsVisible) Refresh(); };
+    }
+
+    private void Refresh_Click(object sender, RoutedEventArgs e) => Refresh();
+
+    private void Refresh()
+    {
+        settings = Load();
+        RefreshApps();
+        Routes.Children.Clear();
+        foreach (var route in settings.Choices())
+        {
+            bool local = route.Id == Local;
+            string description = route.Address ?? Network_AutoInterface.Text();
+            if (local)
+                description += " → " + settings.Resolve(settings.UpstreamId).Name + " · " +
+                    (Proxy.IsRunning ? RouteRunning : Forward_Stopped).Text();
+
+            var actions = new WrapPanel();
+            var result = AddRow(Routes, route.Name, description, actions);
+            if (local)
             {
-                foreach (Expander row in panel.Children)
-                    ((Grid)row.Header).Width = Math.Max(0, panel.ActualWidth - 44);
-            };
-        Apps.Text = string.Join(", ", preferences.Apps);
+                if (!Proxy.IsRunning && !string.IsNullOrEmpty(Proxy.LastError)) Status(result, Proxy.LastError, false);
+                ActionButton(actions, Proxy.IsRunning ? Forward_Stop : Forward_Start, () =>
+                {
+                    if (Proxy.IsRunning)
+                    {
+                        if (!ProxyExitGuard.Confirm()) return;
+                        Proxy.Dispose();
+                    }
+                    else settings.Start();
+                    Refresh();
+                }, result);
+            }
+            TestButton(actions, result, () => TestRoute(route, NpmUrl));
+            if (route.Id != Direct)
+                ActionButton(actions, Btn_Edit, () => Edit(route), result).IsEnabled = !local || !Proxy.IsRunning;
+            if (!local && route.Id != Direct)
+                ActionButton(actions, Btn_Delete, () => Delete(route), result);
+        }
+    }
+
+    private static TextBlock AddRow(StackPanel panel, string title, string description, WrapPanel actions)
+    {
+        if (panel.Children.Count > 0)
+            panel.Children.Add(new Border { Style = (Style)panel.FindResource("DesignDivider") });
+        panel.Children.Add(new SettingRow { Title = title, Description = description, Content = actions });
+        var result = new TextBlock { Margin = new Thickness(16, 0, 16, 10), TextWrapping = TextWrapping.Wrap,
+            Visibility = Visibility.Collapsed };
+        panel.Children.Add(result);
+        return result;
+    }
+
+    private static void Status(TextBlock block, string message, bool? success = null)
+    {
+        block.Visibility = Visibility.Visible;
+        block.Text = message;
+        block.SetResourceReference(ForegroundProperty, success == null ? "DesignMutedBrush" :
+            success.Value ? "DesignSuccessBrush" : "DesignErrorBrush");
+    }
+
+    private static Button ActionButton(Panel panel, LocKey label, Action action, TextBlock error)
+    {
+        var button = new Button { Content = label.Text() };
+        button.SetResourceReference(StyleProperty, "DesignQuietButton");
+        button.Click += (_, _) =>
+        {
+            try { action(); }
+            catch (Exception ex) { Status(error, ex.Message, false); }
+        };
+        panel.Children.Add(button);
+        return button;
+    }
+
+    private void Add_Click(object sender, RoutedEventArgs e) => Edit(null);
+
+    private void Edit(NetworkRoute route)
+    {
+        editing = route?.Id;
+        bool local = editing == Local;
+        LocalFields.Visibility = local ? Visibility.Visible : Visibility.Collapsed;
+        ExternalFields.Visibility = local ? Visibility.Collapsed : Visibility.Visible;
+        RouteName.Text = route?.Name ?? "";
+        var uri = route == null ? null : new Uri(route.Address);
+        Host.Text = uri?.Host ?? "";
+        Port.Text = (uri?.Port ?? 8080).ToString();
+        Upstream.ItemsSource = settings.Choices().Where(x => x.Id != Local).ToArray();
+        Upstream.SelectedValue = settings.UpstreamId;
+        Auth.IsEnabled = settings.UpstreamId != Direct;
+        Auth.IsChecked = settings.WindowsAuth;
+        OverrideAgent.IsChecked = settings.OverrideAgent;
+        Agent.Text = settings.Agent;
+        AutoStart.IsChecked = settings.StartWithDuckie;
+        EditorError.Text = "";
+        Editor.Visibility = Visibility.Visible;
+        Routes.IsEnabled = AddRoute.IsEnabled = false;
+        Editor.BringIntoView();
+        (local ? Port : RouteName).Focus();
+    }
+
+    private void Cancel_Click(object sender, RoutedEventArgs e) => CloseEditor();
+
+    private void CloseEditor()
+    {
+        Editor.Visibility = Visibility.Collapsed;
+        Routes.IsEnabled = AddRoute.IsEnabled = true;
+    }
+
+    private static void EnsureUnused(string address)
+    {
+        if (PackageProxySettings.Names.SelectMany(PackageProxySettings.ForTool)
+            .Any(file => file.Read().Take(2).Any(value => string.Equals(value, address, StringComparison.OrdinalIgnoreCase))))
+            throw new InvalidOperationException(RouteUsed.Text());
+    }
+
+    private void Delete(NetworkRoute route)
+    {
+        if (settings.AppRoute == route.Id || settings.UpstreamId == route.Id)
+            throw new InvalidOperationException(RouteUsed.Text());
+        EnsureUnused(route.Address);
+        if (MessageBox.Show(RouteDelete.Text(route.Name), "Duckie", MessageBoxButton.YesNo,
+            MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        var next = Load();
+        next.Routes = next.Routes.Where(x => x.Id != route.Id).ToArray();
+        Save(next);
+        UiUtils.ShowToast(RouteDeleted.Text());
+    }
+
+    private void Save(NetworkSettings next)
+    {
+        var config = UserConfigService.Get();
+        config.Network = next;
+        UserConfigService.Set(config);
+        Refresh();
+    }
+
+    private void Save_Click(object sender, RoutedEventArgs e)
+    {
         try
         {
-            if (File.Exists(FileName))
+            var next = Load();
+            if (!int.TryParse(Port.Text, out int port) || port < 1 || port > 65535)
+                throw new ArgumentException(RouteInvalid.Text());
+            if (editing == Local)
             {
-                var lines = File.ReadAllLines(FileName);
-                if (lines.Length != 2 || !NetworkPreferences.TryParse(lines[0], lines[1], out var saved))
-                    throw new IOException();
-                preferences = saved;
-                Apps.Text = lines[0];
-                Aliases.Text = lines[1];
-            }
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            Editor.IsExpanded = true;
-            Error.Text = GetString(Network_LoadError);
-        }
-
-        timer.Tick += Refresh_Click;
-        IsVisibleChanged += (_, _) =>
-        {
-            if (IsVisible)
-            {
-                timer.Start();
-                NetworkChange.NetworkAddressChanged += AddressChanged;
-                Refresh_Click(null, null);
+                if (Proxy.IsRunning) throw new InvalidOperationException(RouteUsed.Text());
+                if (port < 1024 || Upstream.SelectedItem is not NetworkRoute upstream ||
+                    next.Routes.Any(x => IsLocal(x.Address, port)))
+                    throw new ArgumentException(RouteInvalid.Text());
+                if (next.Port != port) EnsureUnused(next.LocalAddress());
+                next.Port = port;
+                next.UpstreamId = upstream.Id;
+                next.WindowsAuth = Auth.IsChecked == true;
+                next.OverrideAgent = OverrideAgent.IsChecked == true;
+                next.Agent = Agent.Text.Trim();
+                if (next.OverrideAgent && (next.Agent.Length == 0 || next.Agent.Any(c => c < 32 || c > 126)))
+                    throw new ArgumentException("Invalid User-Agent.");
+                next.StartWithDuckie = AutoStart.IsChecked == true;
             }
             else
             {
-                timer.Stop();
-                NetworkChange.NetworkAddressChanged -= AddressChanged;
-            }
-        };
-    }
-
-    private void AddressChanged(object sender, EventArgs args) =>
-        Dispatcher.BeginInvoke(new Action(() => Refresh_Click(null, null)));
-
-    private void Save_Click(object sender, RoutedEventArgs args)
-    {
-        if (!NetworkPreferences.TryParse(Apps.Text, Aliases.Text, out var updated))
-        {
-            Error.Text = GetString(Network_Invalid);
-            return;
-        }
-        try
-        {
-            Directory.CreateDirectory(AppUtils.AppDataFolder);
-            File.WriteAllLines(FileName, new[] { Apps.Text, Aliases.Text });
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            Error.Text = GetString(Network_SaveError);
-            return;
-        }
-        preferences = updated;
-        Error.Text = "";
-        Editor.IsExpanded = false;
-        Refresh_Click(null, null);
-    }
-
-    private async void Refresh_Click(object sender, EventArgs args)
-    {
-        if (!IsVisible || busy) return;
-        busy = true;
-        try
-        {
-            var snapshot = await Task.Run(NetworkSnapshot.Capture);
-            if (!IsVisible) return;
-            Render(snapshot);
-        }
-        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException
-            or UnauthorizedAccessException or NotSupportedException)
-        {
-            Status.Text = GetString(Network_Failed);
-        }
-        finally { busy = false; }
-    }
-
-    private static string Join<T>(IEnumerable<T> values) => string.Join(" / ", values);
-
-    internal void Render(NetworkSnapshot snapshot)
-    {
-        Status.Text = GetString(Network_Time, DateTime.Now.ToString("HH:mm:ss"));
-        var adapters = new List<Row>();
-        var visible = ShowOffline.IsChecked == true || !snapshot.Interfaces.Any(n => n.Up)
-            ? snapshot.Interfaces : snapshot.Interfaces.Where(n => n.Up);
-        foreach (var n in visible.OrderByDescending(a => a.Up).ThenByDescending(a => a.Gateways.Length > 0).ThenBy(a => a.Name))
-        {
-            var v4 = n.Addresses.FirstOrDefault(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork);
-            adapters.Add(new Row(n.Name, (n.Up && v4 != null ? v4 + "    " : "") + GetString(n.Up ? Network_Up : Network_Down),
-                $"IP   {Join(n.Addresses)}\n{GetString(Network_Gateway)}   {Join(n.Gateways)}\nDNS   {Join(n.Dns)}", n.Up));
-        }
-        UpdateRows(AdaptersList, adapters);
-
-        var services = new List<Row>();
-        var ports = new HashSet<int>(preferences.Labels.Keys);
-        foreach (string key in new[] { "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY" })
-            if (NetworkPreferences.LocalProxyPort(Environment.GetEnvironmentVariable(key)) is int port)
-                ports.Add(port);
-        var links = snapshot.WatchedLinks(preferences.Apps, ports).ToArray();
-        foreach (var link in links) ports.Add(link.Server.Local.Port);
-        if (LocalProxyService.Instance.ListeningPort is int ownPort) ports.Add(ownPort);
-
-        string ServiceName(int port, int pid) =>
-            preferences.Labels.TryGetValue(port, out var label) ? label : snapshot.Name(pid);
-
-        using var current = System.Diagnostics.Process.GetCurrentProcess();
-        foreach (int port in ports.OrderBy(p => p))
-        {
-            var listeners = snapshot.Rows.Where(r => r.Remote == null && r.Local.Port == port)
-                .GroupBy(r => r.Pid).ToList();
-            if (listeners.Count == 0)
-                services.Add(new Row(preferences.Labels.TryGetValue(port, out var name) ? name : "TCP",
-                    $":{port}    {GetString(Network_Missing)}", "", false));
-            foreach (var process in listeners)
-            {
-                bool manual = preferences.Labels.ContainsKey(port);
-                bool own = LocalProxyService.Instance.ListeningPort == port && process.Key == current.Id;
-                var status = manual || own ? Network_Listening : Network_Candidate;
-                var detail = (manual ? GetString(Network_Manual) + " · " : "") + snapshot.Name(process.Key)
-                    + $" (PID {process.Key})\n" + Join(process.Select(l => l.Local));
-                if (!own) detail += "\n" + GetString(Network_Notes);
-                services.Add(new Row(ServiceName(port, process.Key), $":{port}    {GetString(status)}", detail, own || manual));
-            }
-        }
-        UpdateRows(ProxiesList, services);
-
-        var apps = new List<Row>();
-        foreach (string app in preferences.Apps)
-        {
-            var pids = snapshot.Processes.Where(p => app.Equals(p.Value, StringComparison.OrdinalIgnoreCase))
-                .Select(p => p.Key).ToArray();
-            int before = apps.Count;
-            foreach (var group in links.Where(l => pids.Contains(l.Client.Pid))
-                .GroupBy(l => (l.Server.Pid, l.Server.Local.Port)))
-            {
-                var (pid, port) = group.Key;
-                string networks = Join(snapshot.Networks(pid));
-                var target = ServiceName(port, pid) + ":" + port;
-                var path = "→  " + target + (networks.Length > 0 ? "   ···   " + networks : "");
-                var detail = $"{GetString(Network_Local)} · {group.Count()} → {snapshot.Name(pid)} (PID {pid})";
-                if (networks.Length > 0) detail += "\n" + GetString(Network_Via);
-                apps.Add(new Row(app, path, detail, true));
-            }
-            var direct = pids.SelectMany(snapshot.Networks).Distinct().ToArray();
-            if (direct.Length > 0)
-                apps.Add(new Row(app, "→  " + Join(direct), GetString(Network_Source), true));
-            if (before == apps.Count)
-                apps.Add(new Row(app, GetString(pids.Length == 0 ? Network_Stopped : Network_Idle), "", false));
-        }
-        UpdateRows(AppsList, apps, Network_NoApp);
-    }
-
-    private sealed class Row(string title, string status, string details, bool active)
-    {
-        public readonly string Title = title, Status = status, Details = details;
-        public readonly bool Active = active;
-    }
-
-    private void UpdateRows(StackPanel panel, List<Row> rows, LocKey empty = Network_Empty)
-    {
-        if (rows.Count == 0) rows.Add(new Row(GetString(empty), "", "", false));
-        while (panel.Children.Count > rows.Count) panel.Children.RemoveAt(rows.Count);
-
-        for (int i = 0; i < rows.Count; i++)
-        {
-            var row = rows[i];
-            if (panel.Children.Count == i)
-            {
-                var header = new Grid();
-                if (panel.ActualWidth > 0) header.Width = Math.Max(0, panel.ActualWidth - 44);
-                header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
-                header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star) });
-                var title = new TextBlock { Style = (Style)FindResource("DesignRowTitle"), TextWrapping = TextWrapping.Wrap };
-                var status = new TextBlock { Margin = new Thickness(10, 0, 0, 0), TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Right };
-                Grid.SetColumn(status, 1);
-                header.Children.Add(title);
-                header.Children.Add(status);
-                panel.Children.Add(new Expander
+                var name = RouteName.Text.Trim();
+                string address = Address(Host.Text.Trim(), port);
+                if (name.Length == 0 || name == RouteSystem.Text() || IsLocal(address, next.Port) ||
+                    next.Choices().Any(x => x.Id != editing &&
+                        (name.Equals(x.Name, StringComparison.OrdinalIgnoreCase) || address == x.Address)))
+                    throw new ArgumentException(RouteInvalid.Text());
+                var route = editing == null ? new NetworkRoute() : next.Resolve(editing);
+                if (editing == null) next.Routes = next.Routes.Concat(new[] { route }).ToArray();
+                else if (route.Address != address)
                 {
-                    Header = header, HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                    Padding = new Thickness(4, 8, 4, 8),
-                    Content = new TextBlock { Style = (Style)FindResource("DesignDescription"),
-                        TextWrapping = TextWrapping.Wrap, Margin = new Thickness(28, 0, 8, 10) }
-                });
+                    if (next.UpstreamId == editing && Proxy.IsRunning) throw new InvalidOperationException(RouteUsed.Text());
+                    EnsureUnused(route.Address);
+                }
+                route.Name = name;
+                route.Address = address;
             }
-            var item = (Expander)panel.Children[i];
-            var fields = ((Grid)item.Header).Children;
-            var caption = (TextBlock)fields[0];
-            var value = (TextBlock)fields[1];
-            if (caption.Text != row.Title || row.Details.Length == 0) item.IsExpanded = false;
-            caption.Text = row.Title;
-            value.Text = row.Status;
-            value.Foreground = row.Active ? Brushes.Teal : Brushes.SlateGray;
-            item.IsEnabled = row.Details.Length > 0;
-            ((TextBlock)item.Content).Text = row.Details;
+            Save(next);
+            CloseEditor();
+            UiUtils.ShowToast(Forward_Saved.Text());
         }
+        catch (Exception ex) { EditorError.Text = ex.Message; }
     }
+
+    private static bool IsLocal(string address, int port)
+    {
+        var uri = new Uri(address);
+        return uri.IsLoopback && uri.Port == port;
+    }
+
+    private static async Task<(bool Success, string Message)> ProbeAsync(string address, string url)
+    {
+        var target = new Uri(url);
+        string label = target.Host + " · ";
+        try
+        {
+            using var handler = new HttpClientHandler
+            {
+                UseProxy = address != null,
+                Proxy = address == null ? null : new WebProxy(address),
+                AllowAutoRedirect = false
+            };
+            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            var current = target;
+            for (int redirects = 0; redirects <= 5; redirects++)
+            {
+                using var response = await client.GetAsync(current, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+                string status = label + $"HTTP {(int)response.StatusCode}";
+                var location = response.Headers.Location;
+                if ((int)response.StatusCode / 100 == 3 && location != null)
+                {
+                    var next = new Uri(current, location);
+                    if (next.Scheme == Uri.UriSchemeHttps && string.IsNullOrEmpty(next.UserInfo) && redirects < 5)
+                    {
+                        current = next;
+                        continue;
+                    }
+                }
+                if (!response.IsSuccessStatusCode)
+                    return (false, status + " " + response.ReasonPhrase);
+                string mediaType = response.Content.Headers.ContentType?.MediaType ?? "";
+                if (mediaType.IndexOf("json", StringComparison.OrdinalIgnoreCase) < 0)
+                    return (false, status + " · " + LocKey.Forward_UnexpectedResponse.Text());
+                return (true, status + " · " + LocKey.Forward_Ready.Text());
+            }
+            return (false, label + LocKey.Forward_UnexpectedResponse.Text());
+        }
+        catch (TaskCanceledException) { return (false, label + LocKey.Forward_Timeout.Text()); }
+        catch (HttpRequestException ex) { return (false, label + ex.GetBaseException().Message); }
+    }
+
 }

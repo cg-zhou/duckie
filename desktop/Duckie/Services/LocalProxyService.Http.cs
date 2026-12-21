@@ -12,7 +12,7 @@ internal sealed partial class LocalProxyService
         "Keep-Alive", "Transfer-Encoding", "TE", "Trailer", "Upgrade", "Expect", "Host", "Content-Length"
     };
 
-    private static async Task<bool> ForwardHttpAsync(Stream client, Uri proxy, string[] request, string header)
+    private static async Task<bool> ForwardHttpAsync(Stream client, Uri proxy, string[] request, string header, bool windowsAuth, string agent)
     {
         if (!Uri.TryCreate(request[1], UriKind.Absolute, out var target) ||
             target.Scheme != Uri.UriSchemeHttp || target.UserInfo.Length != 0)
@@ -32,7 +32,7 @@ internal sealed partial class LocalProxyService
 
         var outgoing = (HttpWebRequest)WebRequest.Create(target);
         outgoing.Method = request[0];
-        outgoing.Proxy = new WebProxy(proxy) { Credentials = CredentialCache.DefaultNetworkCredentials };
+        outgoing.Proxy = proxy == null ? null : new WebProxy(proxy) { Credentials = windowsAuth ? CredentialCache.DefaultNetworkCredentials : null };
         outgoing.AllowAutoRedirect = false;
         outgoing.KeepAlive = true;
         var hop = new HashSet<string>(HopHeaders, StringComparer.OrdinalIgnoreCase);
@@ -58,6 +58,7 @@ internal sealed partial class LocalProxyService
             }
         }
 
+        if (agent != null) outgoing.UserAgent = agent;
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
         using var registration = deadline.Token.Register(outgoing.Abort);
         if (lengths.Length > 0) outgoing.ContentLength = length;
@@ -86,7 +87,7 @@ internal sealed partial class LocalProxyService
         using (response)
         {
             if (response.StatusCode == HttpStatusCode.ProxyAuthenticationRequired)
-                throw new IOException("Windows authentication was rejected by the upstream proxy.");
+                throw new IOException(windowsAuth ? "Windows authentication was rejected by the upstream proxy." : "Proxy authentication required.");
             var result = new StringBuilder($"HTTP/1.1 {(int)response.StatusCode} {response.StatusDescription}\r\nConnection: close\r\n");
             foreach (var name in response.Headers.AllKeys)
             {

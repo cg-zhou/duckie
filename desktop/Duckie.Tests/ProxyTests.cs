@@ -110,6 +110,23 @@ public class ProxyTests : TestDirectory
         Assert.False(settings.CanRestore);
     }
 
+    [Theory]
+    [InlineData("npm", false)]
+    [InlineData("NuGet", false)]
+    [InlineData("Yarn", false)]
+    [InlineData("Yarn", true)]
+    public void DirectClearsOnlyProxySettingsAndOriginalCanBeRestored(string name, bool modern)
+    {
+        var file = new PackageProxySettings(name, modern, FilePath(name));
+        file.Apply(Other);
+        file.Apply(null);
+        Assert.All(file.Read(), value => Assert.Null(value));
+        file.Apply(Local);
+        file.Restore();
+        Assert.All(file.Read(), value => Assert.Null(value));
+        Assert.False(file.CanRestore);
+    }
+
     [Fact]
     public void ForwarderCanRestartOnSameLoopbackPort()
     {

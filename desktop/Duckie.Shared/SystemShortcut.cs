@@ -31,13 +31,10 @@ public sealed class SystemShortcut
         new(LocKey.Shortcuts_Apps, "启动应用", "Startup Apps", "ms-settings:startupapps"),
         new(LocKey.Shortcuts_Apps, "设备管理器", "Device Manager", "devmgmt.msc"),
         new(LocKey.Shortcuts_Apps, "磁盘管理", "Disk Management", "diskmgmt.msc"),
-        new(LocKey.Shortcuts_Apps, "声音", "Sound", "mmsys.cpl"),
         new(LocKey.Shortcuts_Apps, "电源选项", "Power Options", "powercfg.cpl"),
         new(LocKey.Shortcuts_Diagnostics, "事件查看器", "Event Viewer", "eventvwr.msc"),
         new(LocKey.Shortcuts_Diagnostics, "任务管理器", "Task Manager", "taskmgr.exe"),
         new(LocKey.Shortcuts_Diagnostics, "资源监视器", "Resource Monitor", "resmon.exe"),
-        new(LocKey.Shortcuts_Diagnostics, "可靠性监视器", "Reliability Monitor", "perfmon.exe", "/rel"),
-        new(LocKey.Shortcuts_Diagnostics, "系统配置", "System Configuration", "msconfig.exe"),
         new(LocKey.Shortcuts_Diagnostics, "系统信息", "System Information", "msinfo32.exe")
     ];
 
@@ -101,6 +98,7 @@ public sealed class SystemShortcut
         // Shell commands and URI targets have no associated tool icon of their own.
         string file = Target switch
         {
+            "firewall.cpl" => "FirewallControlPanel.dll",
             "rundll32.exe" => "sysdm.cpl",
             "ms-settings:network-proxy" => "inetcpl.cpl",
             "ms-settings:appsfeatures" => "appwiz.cpl",

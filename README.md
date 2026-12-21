@@ -4,26 +4,23 @@
 
 Duckie lives in the Windows tray. Switch PAC profiles when you get to the office, configure proxies for npm, Yarn and NuGet, or give each of your favorite apps a keyboard shortcut.
 
-![Developer proxy settings and connection tests for npm, Yarn and NuGet](./assets/screenshots/desktop/proxy-en-US.png)
-
 ## Getting started
 
 Extract the ZIP and run `Duckie.exe` on Windows 11 with .NET Framework 4.8. The portable executable is unsigned. Check the ZIP against the SHA-256 checksum on the download page. For updates, open **About → Check for updates**.
 
-| PAC | Quick Launch |
-| --- | --- |
-| ![PAC profiles and direct connection](./assets/screenshots/desktop/pac-en-US.png) | ![Notepad and Terminal launch entries](./assets/screenshots/desktop/launcher-en-US.png) |
-| Add a PAC URL. Press `Alt + Shift + 1` by default to cycle through profiles, or select a direct connection. | Add an app, try **Run**, then assign a shortcut. |
+- **PAC** · Add a PAC URL. Press `Alt + Shift + 1` by default to cycle through profiles, or select a direct connection.
+- **Quick Launch** · Add an app, try **Run**, then assign a shortcut.
 
-Screenshots use sample addresses. You can change shortcuts in Settings. Duckie also offers volume shortcuts and a choice of Windows 11 context menus. Switching menus prompts you to restart File Explorer.
+You can change shortcuts in Settings. Duckie also offers volume shortcuts and a choice of Windows 11 context menus. Switching menus prompts you to restart File Explorer.
 
-## Developer proxy (preview)
+## Network
 
-1. Open **Developer proxy**. Enter your upstream HTTP proxy address and choose an unused local port.
-2. Select **Start**, then **Test connection** to check forwarding.
-3. Select **Use Duckie** next to a tool. This writes to its user configuration. Run the test on that row to check the configured address and registry connectivity.
+1. In **Network → Routes**, select **Add** and enter a name, HTTP proxy host and port. Direct is available without setup.
+2. For local forwarding, edit **Duckie** and select a listening port and upstream route. Enable Windows authentication only for trusted upstreams. The default browser-style User-Agent applies to HTTP and CONNECT, leaving requests inside HTTPS tunnels unchanged. Save and select **Start**.
+3. In **Apps**, select a route for Duckie, npm, Yarn or NuGet and select **Apply**. Duckie uses its route for update checks and downloads. Direct clears user-level tool proxy settings. Environment and project overrides may still apply.
+4. Route tests use the npm registry. App tests check Duckie updates or the relevant public registry without installing anything.
 
-**Stopping or exiting:** If Duckie has saved proxy settings, choose **Yes** to restore them, **No** to keep them or **Cancel** to go back. Keeping settings can leave tools pointing to a closed port. To restore one tool, select **Restore** on its row.
+**When stopping or exiting**, restore tool settings for the built-in proxy, keep them or cancel. If you keep them, start the proxy before using those tools again. Restore external route settings on each app row.
 
 ## FAQ
 

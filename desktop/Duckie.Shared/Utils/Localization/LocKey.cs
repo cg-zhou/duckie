@@ -46,17 +46,21 @@ public enum LocKey
     [En("Diagnostics and maintenance")]
     Shortcuts_Diagnostics,
 
-    [Cn("开发工具代理")]
-    [En("Developer proxy")]
-    Forward_Title,
+    [Cn("网络")]
+    [En("Network")]
+    Network_Title,
 
-    [Cn("代理连接（预览）")]
-    [En("Proxy connection (preview)")]
-    Forward_Connection,
+    [Cn("应用")]
+    [En("Apps")]
+    Network_Apps,
 
-    [Cn("开发工具")]
-    [En("Development tools")]
-    Forward_Tools,
+    [Cn("路由")]
+    [En("Routes")]
+    Network_Routes,
+
+    [Cn("自动选择网络接口")]
+    [En("Automatic network interface")]
+    Network_AutoInterface,
 
     [Cn("包源未返回预期的 JSON 响应。")]
     [En("The registry did not return the expected JSON response.")]
@@ -65,14 +69,6 @@ public enum LocKey
     [Cn("连接超时")]
     [En("Connection timed out")]
     Forward_Timeout,
-
-    [Cn("显示用户级配置。项目设置和环境变量可能覆盖这些值。测试访问工具的官方包源。")]
-    [En("Shows user settings. Project settings and environment variables can override them. Tests use each tool’s public registry.")]
-    Forward_ToolScope,
-
-    [Cn("使用 Duckie")]
-    [En("Use Duckie")]
-    Forward_Use,
 
     [Cn("恢复原配置")]
     [En("Restore")]
@@ -94,9 +90,13 @@ public enum LocKey
     [En("Settings saved")]
     Forward_Saved,
 
-    [Cn("请先为此工具选择「使用 Duckie」。")]
-    [En("Select “Use Duckie” for this tool first.")]
-    Forward_ApplyFirst,
+    [Cn("已恢复原配置")]
+    [En("Original settings restored")]
+    RouteRestored,
+
+    [Cn("路由已删除")]
+    [En("Route deleted")]
+    RouteDeleted,
 
     [Cn("保存")]
     [En("Save")]
@@ -106,17 +106,9 @@ public enum LocKey
     [En("Start forwarding when Duckie starts")]
     Forward_AutoStart,
 
-    [Cn("使用当前 Windows 登录凭据连接上游代理地址。支持 HTTP 和 HTTPS。退出 Duckie 后停止。")]
-    [En("Connect to an upstream HTTP proxy using your Windows identity. Supports HTTP and HTTPS. Stops when Duckie exits.")]
-    Forward_Hint,
-
     [Cn("上游代理地址")]
     [En("Upstream HTTP address")]
     Forward_Upstream,
-
-    [Cn("本地端口")]
-    [En("Local port")]
-    Forward_Port,
 
     [Cn("启动")]
     [En("Start")]
@@ -134,16 +126,16 @@ public enum LocKey
     [En("Stopped")]
     Forward_Stopped,
 
-    [Cn("请先启动代理，再为工具应用配置。")]
-    [En("Start forwarding before applying tool settings.")]
+    [Cn("请先在「路由」中启动 Duckie 内置代理。")]
+    [En("Start the Duckie proxy under Routes first.")]
     Forward_StartFirst,
 
     [Cn("以下工具有 Duckie 保存的代理备份：{0}。\n\n停止转发后，仍指向本地端口的工具将无法通过它联网。要先恢复原配置吗？\n\n是：恢复并继续　否：保留配置并继续　取消：返回")]
     [En("Duckie has saved proxy settings for {0}.\n\nTools using the local port may lose connectivity when forwarding stops. Restore their original settings first?\n\nYes: restore and continue. No: keep settings and continue. Cancel: go back.")]
     Forward_ConfirmStop,
 
-    [Cn("无法安全恢复代理配置，操作已取消。请在开发工具代理页面检查配置。")]
-    [En("Could not safely restore the proxy settings. Operation cancelled. Review Developer proxy settings.")]
+    [Cn("无法安全恢复代理配置，操作已取消。请在网络页面检查配置。")]
+    [En("Could not safely restore the proxy settings. Operation cancelled. Review Network settings.")]
     Forward_RestoreFailed,
 
     [Cn("连接测试成功")]
@@ -672,127 +664,63 @@ public enum LocKey
     [En("Address copied")]
     PAC_AddressCopied,
 
-    [Cn("网络概览")]
-    [En("Network overview")]
-    Network_Title,
+    [Cn("系统默认")]
+    [En("System default")]
+    RouteSystem,
 
-    [Cn("刷新")]
-    [En("Refresh")]
-    Network_Refresh,
+    [Cn("请检查名称、主机、端口或上游路由，避免重复或指向自身。")]
+    [En("Check the name, host, port and upstream. Avoid duplicates and loops.")]
+    RouteInvalid,
 
-    [Cn("网络连接")]
-    [En("Network connections")]
-    Network_Adapters,
+    [Cn("请先停止相关转发，或将使用此地址的应用及上游切换到其他路由。")]
+    [En("Stop dependent forwarding or switch applications and upstream references to another route first.")]
+    RouteUsed,
 
-    [Cn("代理服务")]
-    [En("Proxy services")]
-    Network_Proxies,
+    [Cn("删除路由“{0}”？")]
+    [En("Delete route “{0}”?")]
+    RouteDelete,
 
-    [Cn("应用网络")]
-    [En("Application connections")]
-    Network_Apps,
+    [Cn("HTTP 代理主机")]
+    [En("HTTP proxy host")]
+    RouteHost,
 
-    [Cn("管理关注的应用与本地代理")]
-    [En("Manage watched apps and local proxies")]
-    Network_Edit,
+    [Cn("端口")]
+    [En("Port")]
+    RoutePort,
 
-    [Cn("进程名，用逗号分隔，如 codex, msedge")]
-    [En("Process names separated by commas, e.g. codex, msedge")]
-    Network_AppHint,
+    [Cn("使用当前 Windows 凭据向上游代理认证")]
+    [En("Authenticate to the upstream proxy with current Windows credentials")]
+    RouteAuth,
 
-    [Cn("本地代理，用逗号分隔，如 8100=Mihomo, 8200=Duckie")]
-    [En("Local proxies separated by commas, e.g. 8100=Mihomo, 8200=Duckie")]
-    Network_PortHint,
+    [Cn("自定义 User-Agent（HTTP 和 CONNECT）")]
+    [En("Override User-Agent for HTTP and CONNECT")]
+    RouteAgent,
 
-    [Cn("保存")]
-    [En("Save")]
-    Network_Save,
+    [Cn("上游路由")]
+    [En("Upstream route")]
+    RouteUpstream,
 
-    [Cn("检查代理名称和端口（1–65535），端口不能重复。")]
-    [En("Check proxy names and ports (1–65535). Ports must be unique.")]
-    Network_Invalid,
+    [Cn("应用")]
+    [En("Apply")]
+    RouteApply,
 
-    [Cn("无法刷新，显示的可能是旧数据。")]
-    [En("Refresh failed. Data may be stale.")]
-    Network_Failed,
+    [Cn("检查和下载更新")]
+    [En("Check for and download updates")]
+    RouteUpdates,
 
-    [Cn("无法保存网络概览偏好。")]
-    [En("Could not save network preferences.")]
-    Network_SaveError,
+    [Cn("工具的直连选项会清除用户级代理。环境变量或项目设置仍可能覆盖它。测试使用已应用的路由。")]
+    [En("Direct clears user-level proxy settings. Environment or project settings may override them. Tests use the applied route.")]
+    RouteHint,
 
-    [Cn("无法读取偏好，已使用默认值。")]
-    [En("Could not read preferences. Using defaults.")]
-    Network_LoadError,
+    [Cn("运行中")]
+    [En("Running")]
+    RouteRunning,
 
-    [Cn("每 5 秒刷新 TCP 连接 · {0}")]
-    [En("TCP connections updated every 5 seconds · {0}")]
-    Network_Time,
+    [Cn("请先选择并应用路由。")]
+    [En("Choose and apply a route first.")]
+    RouteUnknown,
 
-    [Cn("已连接")]
-    [En("Connected")]
-    Network_Up,
-
-    [Cn("未连接")]
-    [En("Disconnected")]
-    Network_Down,
-
-    [Cn("显示离线网卡")]
-    [En("Show offline adapters")]
-    Network_ShowOffline,
-
-    [Cn("暂无记录")]
-    [En("No entries")]
-    Network_Empty,
-
-    [Cn("网关")]
-    [En("Gateway")]
-    Network_Gateway,
-
-    [Cn("候选服务")]
-    [En("Possible proxy")]
-    Network_Candidate,
-
-    [Cn("监听中")]
-    [En("Listening")]
-    Network_Listening,
-
-    [Cn("未见监听")]
-    [En("No listener found")]
-    Network_Missing,
-
-    [Cn("未见匹配连接")]
-    [En("No matching connections")]
-    Network_Idle,
-
-    [Cn("未运行")]
-    [En("Not running")]
-    Network_Stopped,
-
-    [Cn("候选服务来自关注应用的本地连接或 Duckie 的代理环境变量。监听不代表代理可用。")]
-    [En("Candidates come from watched apps’ local connections or Duckie’s proxy environment variables. A listener does not confirm proxy availability.")]
-    Network_Notes,
-
-    [Cn("同一服务进程使用的网卡，无法确认单个请求的出口")]
-    [En("Interfaces used by the service process. The route of an individual request is unknown")]
-    Network_Via,
-
-    [Cn("本地连接")]
-    [En("Local connections")]
-    Network_Local,
-
-    [Cn("按 TCP 本地地址匹配网卡，无法判断是否经过远端代理。")]
-    [En("Matched by local TCP address. Remote proxy use is unknown.")]
-    Network_Source,
-
-    [Cn("按端口标记，实际监听进程")]
-    [En("Label assigned by port. Listening process")]
-    Network_Manual,
-
-    [Cn("在上方管理关注的应用，添加进程名。")]
-    [En("Add a process name under Manage watched apps.")]
-    Network_NoApp,
-
-    [Cn("正在读取网络连接…")]
-    [En("Reading network connections…")]
-    Network_Loading,
+    [Cn("测试目标为 registry.npmjs.org。请先停止内置代理再修改其配置。")]
+    [En("Tests use registry.npmjs.org. Stop the built-in proxy before editing it.")]
+    RouteTest,
 }

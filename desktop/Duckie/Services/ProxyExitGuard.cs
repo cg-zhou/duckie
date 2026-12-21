@@ -25,9 +25,10 @@ internal static class ProxyExitGuard
     {
         try
         {
+            var local = NetworkRoutes.Load().LocalAddress();
             var tools = PackageProxySettings.Names
                 .Select(name => (Name: name, Files: PackageProxySettings.ForTool(name)))
-                .Where(tool => tool.Files.Any(file => file.CanRestore)).ToArray();
+                .Where(tool => tool.Files.Any(file => file.CanRestore && file.Read().FirstOrDefault() == local)).ToArray();
             if (tools.Length == 0) return true;
 
             var names = string.Join(", ", tools.Select(tool => tool.Name));

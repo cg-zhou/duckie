@@ -42,7 +42,7 @@
                                                             Tag="{Binding Tool}" Click="ToggleFavorite" ToolTip="{Binding Action}"
                                                             AutomationProperties.Name="{Binding Action}" FontSize="18"
                                                             Content="{Binding Star}"/>
-                                                    <Button Style="{StaticResource DesignQuietButton}" Tag="{Binding Tool}" Click="OpenTool"
+                                                    <Button Style="{StaticResource DesignQuietButton}" HorizontalContentAlignment="Stretch" Tag="{Binding Tool}" Click="OpenTool"
                                                             ToolTip="{Binding Tool.Command}" AutomationProperties.Name="{Binding Tool.Name}">
                                                         <DockPanel>
                                                             <Image Width="22" Height="22" Margin="0,0,10,0"

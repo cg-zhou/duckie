@@ -35,7 +35,7 @@ internal static class UpdateService
     private static HttpClient CreateClient()
     {
         // Downloads stay on the official host, including when a server returns a redirect.
-        var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(3) };
+        var client = new HttpClient(NetworkRoutes.Handler(NetworkRoutes.Load())) { Timeout = TimeSpan.FromMinutes(3) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Duckie/" + AppUtils.GetAppVersion());
         client.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
         return client;

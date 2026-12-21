@@ -39,10 +39,10 @@ public partial class App : Application
 
         LocUtils.Initialize();
 
-        var forwardSettings = UserConfigService.Get().Forward ?? new ForwardSettings();
-        if (forwardSettings.StartWithDuckie)
+        var networkSettings = NetworkRoutes.Load();
+        if (networkSettings.StartWithDuckie)
         {
-            try { LocalProxyService.Instance.Start(forwardSettings.Upstream, forwardSettings.Port); }
+            try { networkSettings.Start(); }
             catch (Exception ex) { LocalProxyService.Instance.RecordError(ex.Message); }
         }
 
