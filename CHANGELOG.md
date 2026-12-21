@@ -7,6 +7,16 @@
 - 不写未变内容、实现细节、操作过程或重复的使用说明。
 - 发布说明自动提取对应版本内容，不另外维护。
 
+## 0.15.0
+
+- 新增「网络」，可为 Duckie、npm、Yarn 和 NuGet 分别选择路由，测试延迟并悬停查看详情。内置代理支持直连或 HTTP 上游，可配置 Windows 认证和 User-Agent。
+- PAC 列表用绿色标记当前配置，点击「应用」即可切换。表单更紧凑，系统直达图标已对齐。
+- **升级提示**：旧版转发配置不会自动迁移。若工具仍指向本地代理，请在「网络 → 路由」重新配置并启动 Duckie，或在「应用」中恢复工具的原配置。
+
+- Choose routes for Duckie, npm, Yarn and NuGet under **Network**. Hover over a latency badge for test details. The built-in proxy supports direct connections, HTTP upstreams, Windows authentication and a custom User-Agent.
+- The PAC list highlights the active profile in green. Select **Apply** to switch profiles. Forms are more compact and system shortcut icons are aligned.
+- **Upgrade note** — Previous forwarding settings are not imported. If your tools still point to the local proxy, configure and start Duckie under **Network → Routes** or restore their original settings under **Apps**.
+
 ## 0.14.1
 
 - 「系统直达」页面和托盘收藏现在显示 Windows 原生图标，方便快速辨认常用工具。

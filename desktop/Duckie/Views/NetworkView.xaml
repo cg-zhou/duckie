@@ -36,7 +36,7 @@
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
                                             <Setter Property="Foreground" Value="{StaticResource DesignPrimaryBrush}" />
-                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                            <Setter TargetName="Tab" Property="TextElement.FontWeight" Value="SemiBold" />
                                             <Setter TargetName="Tab" Property="BorderBrush" Value="{StaticResource DesignPrimaryBrush}" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
@@ -48,41 +48,15 @@
                 <TabItem x:Name="AppsTab" Header="{loc:Localize Network_Apps}">
                     <StackPanel Style="{StaticResource DesignSection}">
                         <Border Style="{StaticResource DesignCard}" Margin="0,0,0,12">
-                            <StackPanel x:Name="Apps" />
+                            <StackPanel x:Name="Apps" Grid.IsSharedSizeScope="True" />
                         </Border>
                         <TextBlock Text="{loc:Localize RouteHint}" TextWrapping="Wrap" Style="{StaticResource DesignDescription}" />
                     </StackPanel>
                 </TabItem>
                 <TabItem x:Name="RoutesTab" Header="{loc:Localize Network_Routes}">
                     <StackPanel Style="{StaticResource DesignSection}">
-                        <Border x:Name="Editor" Visibility="Collapsed" Style="{StaticResource DesignCard}" Margin="0,0,0,12">
-                            <StackPanel Margin="16">
-                                <StackPanel x:Name="ExternalFields">
-                                    <TextBlock Text="{loc:Localize Label_ConfigName}" Style="{StaticResource DesignRowTitle}" />
-                                    <TextBox x:Name="RouteName" Style="{StaticResource DesignInput}" Margin="0,4,0,10" />
-                                    <TextBlock Text="{loc:Localize RouteHost}" Style="{StaticResource DesignRowTitle}" />
-                                    <TextBox x:Name="Host" Style="{StaticResource DesignInput}" Margin="0,4,0,10" />
-                                </StackPanel>
-                                <TextBlock Text="{loc:Localize RoutePort}" Style="{StaticResource DesignRowTitle}" />
-                                <TextBox x:Name="Port" MaxLength="5" Style="{StaticResource DesignInput}" Margin="0,4,0,10" />
-                                <StackPanel x:Name="LocalFields">
-                                    <TextBlock Text="{loc:Localize RouteUpstream}" Style="{StaticResource DesignRowTitle}" />
-                                    <ComboBox x:Name="Upstream" Style="{StaticResource DesignSelect}" SelectedValuePath="Id" Margin="0,4,0,10" />
-                                    <CheckBox x:Name="Auth" Content="{loc:Localize RouteAuth}" Margin="0,4,0,8" />
-                                    <CheckBox x:Name="OverrideAgent" Content="{loc:Localize RouteAgent}" Margin="0,4" />
-                                    <TextBox x:Name="Agent" IsEnabled="{Binding IsChecked, ElementName=OverrideAgent}"
-                                             Style="{StaticResource DesignInput}" Margin="0,4,0,10" />
-                                    <CheckBox x:Name="AutoStart" Content="{loc:Localize Forward_AutoStart}" />
-                                </StackPanel>
-                                <TextBlock x:Name="EditorError" Foreground="{StaticResource DesignErrorBrush}" TextWrapping="Wrap" />
-                                <WrapPanel HorizontalAlignment="Right" Margin="0,12,0,0">
-                                    <Button Content="{loc:Localize Btn_Cancel}" Style="{StaticResource DesignQuietButton}" Click="Cancel_Click" />
-                                    <Button Content="{loc:Localize Forward_Save}" Style="{StaticResource DesignPrimaryButton}" Click="Save_Click" />
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
                         <Border Style="{StaticResource DesignCard}" Margin="0,0,0,12">
-                            <StackPanel x:Name="Routes" />
+                            <StackPanel x:Name="Routes" Grid.IsSharedSizeScope="True" />
                         </Border>
                         <TextBlock Text="{loc:Localize RouteTest}" Style="{StaticResource DesignDescription}" TextWrapping="Wrap" />
                     </StackPanel>

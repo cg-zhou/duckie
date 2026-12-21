@@ -704,20 +704,36 @@ public enum LocKey
     [En("Apply")]
     RouteApply,
 
+    [Cn("添加路由")]
+    [En("Add route")]
+    RouteAddTitle,
+
+    [Cn("编辑路由")]
+    [En("Edit route")]
+    RouteEditTitle,
+
+    [Cn("失败")]
+    [En("Failed")]
+    RouteFailed,
+
+    [Cn("测试")]
+    [En("Test")]
+    RouteProbe,
+
     [Cn("检查和下载更新")]
     [En("Check for and download updates")]
     RouteUpdates,
 
-    [Cn("工具的直连选项会清除用户级代理。环境变量或项目设置仍可能覆盖它。测试使用已应用的路由。")]
-    [En("Direct clears user-level proxy settings. Environment or project settings may override them. Tests use the applied route.")]
+    [Cn("选择路由后立即生效。直连会清除工具的用户级代理，环境变量和项目设置仍可能覆盖它。")]
+    [En("Route changes apply immediately. Direct clears user-level proxy settings. Environment or project settings may override them.")]
     RouteHint,
 
     [Cn("运行中")]
     [En("Running")]
     RouteRunning,
 
-    [Cn("请先选择并应用路由。")]
-    [En("Choose and apply a route first.")]
+    [Cn("请先选择路由。")]
+    [En("Choose a route first.")]
     RouteUnknown,
 
     [Cn("测试目标为 registry.npmjs.org。请先停止内置代理再修改其配置。")]

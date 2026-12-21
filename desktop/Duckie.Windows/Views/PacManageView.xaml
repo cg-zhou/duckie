@@ -7,6 +7,7 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolVisibility"/>
         <loc:LocalizationConverter x:Key="ActionLocalization"/>
+        <loc:LocalizationParameter x:Key="ApplyLabel" Key="RouteApply"/>
         <loc:LocalizationParameter x:Key="EditLabel" Key="Btn_Edit"/>
         <loc:LocalizationParameter x:Key="DeleteLabel" Key="Btn_Delete"/>
     </UserControl.Resources>
@@ -41,33 +42,53 @@
                                         </Style>
                                     </Border.Style>
                                 </Border>
+                                <Border CornerRadius="8" Padding="8,12">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                    <Setter Property="Background" Value="#F3FBF8"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <RadioButton Style="{StaticResource DesignChoiceRow}" GroupName="PacProfiles"
-                                                     IsChecked="{Binding IsActive, Mode=OneWay}" Tag="{Binding Config}" Click="PacChoice_Click"
-                                                     AutomationProperties.Name="{Binding Name}">
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding Name}" Style="{StaticResource DesignRowTitle}" ToolTip="{Binding Name}"/>
-                                                <TextBlock Text="{Binding Description}" ToolTip="{Binding Description}">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource DesignDescription}">
-                                                            <Setter Property="TextWrapping" Value="NoWrap"/>
-                                                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,8,0"
-                                                    Visibility="{Binding CanEdit, Converter={StaticResource BoolVisibility}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="26"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Width="18" Height="18" HorizontalAlignment="Left"
+                                              Visibility="{Binding IsActive, Converter={StaticResource BoolVisibility}}">
+                                            <Ellipse Fill="#D1FAE5"/>
+                                            <Ellipse Fill="#10B981" Width="9" Height="9"/>
+                                        </Grid>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Style="{StaticResource DesignRowTitle}" ToolTip="{Binding Name}"/>
+                                            <TextBlock Text="{Binding Description}" ToolTip="{Binding Description}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource DesignDescription}">
+                                                        <Setter Property="TextWrapping" Value="NoWrap"/>
+                                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+                                            <Button Content="{Binding CurrentCulture, Source={x:Static loc:EmbeddedLocalizationManager.Instance}, Converter={StaticResource ActionLocalization}, ConverterParameter={StaticResource ApplyLabel}}"
+                                                    Style="{StaticResource DesignQuietButton}" IsEnabled="{Binding CanApply}"
+                                                    Tag="{Binding Config}" Click="ApplyPac_Click"/>
                                             <Button Content="{Binding CurrentCulture, Source={x:Static loc:EmbeddedLocalizationManager.Instance}, Converter={StaticResource ActionLocalization}, ConverterParameter={StaticResource EditLabel}}"
                                                     Style="{StaticResource DesignQuietButton}"
+                                                    Visibility="{Binding CanEdit, Converter={StaticResource BoolVisibility}}"
                                                     Tag="{Binding Config}" Click="EditPacButton_Click"/>
                                             <Button Content="{Binding CurrentCulture, Source={x:Static loc:EmbeddedLocalizationManager.Instance}, Converter={StaticResource ActionLocalization}, ConverterParameter={StaticResource DeleteLabel}}"
                                                     Style="{StaticResource DesignDangerButton}"
+                                                    Visibility="{Binding CanEdit, Converter={StaticResource BoolVisibility}}"
                                                     Tag="{Binding Config}" Click="DeletePacButton_Click"/>
                                         </StackPanel>
                                     </Grid>
+                                </Border>
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

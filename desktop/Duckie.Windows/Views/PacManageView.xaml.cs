@@ -15,6 +15,7 @@ public sealed class PacListItem
     public string Name { get; set; }
     public string Description { get; set; }
     public bool IsActive { get; set; }
+    public bool CanApply => !IsActive;
     public bool CanEdit => Config != null;
 }
 
@@ -62,9 +63,9 @@ public partial class PacManageView : UserControl
         }
     }
 
-    private void PacChoice_Click(object sender, RoutedEventArgs e)
+    private void ApplyPac_Click(object sender, RoutedEventArgs e)
     {
-        if (!(sender is RadioButton choice)) return;
+        if (!(sender is Button choice)) return;
         var pac = choice.Tag as PacConfig;
         var currentUri = PacManagerService.GetCurrentPacUri();
         if (string.Equals(currentUri ?? "", pac?.Uri ?? "", StringComparison.OrdinalIgnoreCase)) return;
@@ -119,7 +120,7 @@ public partial class PacManageView : UserControl
             }
         );
 
-        ShowPacDialog(dialog);
+        dialog.ShowEditor();
     }
 
     private void EditPacButton_Click(object sender, RoutedEventArgs e)
@@ -158,19 +159,8 @@ public partial class PacManageView : UserControl
                 }
             );
 
-            ShowPacDialog(dialog);
+            dialog.ShowEditor();
         }
-    }
-
-    private void ShowPacDialog(DialogEx dialog)
-    {
-        dialog.Width = 440;
-        dialog.SizeToContent = SizeToContent.Height;
-        dialog.SetResourceReference(FontFamilyProperty, "DesignFontFamily");
-        dialog.SetResourceReference(BackgroundProperty, "DesignSurfaceBrush");
-        dialog.Resources["PrimaryButtonStyle"] = FindResource("DesignPrimaryButton");
-        dialog.Resources["ModernButtonStyle"] = FindResource("DesignButton");
-        dialog.ShowDialog();
     }
 
     private void DeletePacButton_Click(object sender, RoutedEventArgs e)

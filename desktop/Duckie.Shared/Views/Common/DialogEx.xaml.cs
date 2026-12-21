@@ -45,7 +45,8 @@ public partial class DialogEx : Window
         {
             Content = text,
             Width = 80,
-            Height = 32,
+            IsDefault = isPrimary,
+            IsCancel = !isPrimary,
             Margin = new Thickness(10, 0, 0, 0)
         };
 
@@ -68,6 +69,17 @@ public partial class DialogEx : Window
         };
 
         ButtonPanel.Children.Add(button);
+    }
+
+    public bool? ShowEditor()
+    {
+        Width = 440;
+        SizeToContent = SizeToContent.Height;
+        SetResourceReference(FontFamilyProperty, "DesignFontFamily");
+        SetResourceReference(BackgroundProperty, "DesignSurfaceBrush");
+        Resources["PrimaryButtonStyle"] = FindResource("DesignPrimaryButton");
+        Resources["ModernButtonStyle"] = FindResource("DesignButton");
+        return ShowDialog();
     }
 
     public static DialogEx Create(string title, UIElement content, DialogButtons buttons = DialogButtons.OKCancel, Action<DialogEx> okHandler = null)

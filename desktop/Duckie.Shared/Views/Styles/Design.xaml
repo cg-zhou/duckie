@@ -32,7 +32,8 @@
     <Thickness x:Key="DesignPageMargin">24,28,24,32</Thickness>
     <Thickness x:Key="DesignSectionMargin">0,0,0,24</Thickness>
     <Thickness x:Key="DesignRowPadding">16</Thickness>
-    <Thickness x:Key="DesignControlPadding">12,6</Thickness>
+    <sys:Double x:Key="DesignControlHeight">30</sys:Double>
+    <Thickness x:Key="DesignControlPadding">10,3</Thickness>
     <CornerRadius x:Key="DesignCardRadius">12</CornerRadius>
     <CornerRadius x:Key="DesignControlRadius">8</CornerRadius>
 
@@ -88,7 +89,7 @@
         <Setter Property="BorderBrush" Value="{StaticResource DesignInputBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="{StaticResource DesignControlPadding}"/>
-        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="MinHeight" Value="{StaticResource DesignControlHeight}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -178,35 +179,6 @@
             </MultiTrigger>
         </Style.Triggers>
     </Style>
-    <Style x:Key="DesignChoiceRow" TargetType="RadioButton">
-        <Setter Property="Padding" Value="8,12"/>
-        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="RadioButton">
-                    <Border Padding="{TemplateBinding Padding}" Background="Transparent">
-                        <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <Grid Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                <Ellipse x:Name="Ring" Stroke="{StaticResource DesignInputBorderBrush}" StrokeThickness="1.5"/>
-                                <Ellipse x:Name="Dot" Fill="{StaticResource DesignPrimaryBrush}" Width="6" Height="6" Visibility="Collapsed"/>
-                            </Grid>
-                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
-                        </Grid>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Ring" Property="Stroke" Value="{StaticResource DesignPrimaryBrush}"/>
-                            <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
     <Style x:Key="DesignSettingRow" TargetType="common:SettingRow">
         <Setter Property="Padding" Value="{StaticResource DesignRowPadding}"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -265,7 +237,7 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontWeight" Value="Normal"/>
         <Setter Property="Padding" Value="{StaticResource DesignControlPadding}"/>
-        <Setter Property="MinHeight" Value="37"/>
+        <Setter Property="MinHeight" Value="{StaticResource DesignControlHeight}"/>
         <Setter Property="MaxDropDownHeight" Value="240"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="ItemContainerStyle" Value="{StaticResource DesignSelectItem}"/>
@@ -280,7 +252,7 @@
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10">
+                                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource DesignControlRadius}">
                                         <Path Data="M0,0 L4,4 L8,0" Stroke="{StaticResource DesignMutedBrush}"
                                               StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                               StrokeLineJoin="Round" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
@@ -288,18 +260,14 @@
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
-                        <Border x:Name="Selection" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                Margin="9,0,32,0" Padding="5,1" MinHeight="22" IsHitTestVisible="False"
-                                Background="{StaticResource DesignWorkspaceBrush}" BorderBrush="{StaticResource DesignBorderBrush}"
-                                BorderThickness="1" CornerRadius="5">
-                            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"
-                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
-                        </Border>
+                        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"
+                                          IsHitTestVisible="False" Margin="10,0,30,0" ClipToBounds="True"
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
                         <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" IsOpen="{TemplateBinding IsDropDownOpen}"
                                AllowsTransparency="True" Focusable="False">
                             <Border Background="{StaticResource DesignSurfaceBrush}" BorderBrush="{StaticResource DesignInputBorderBrush}"
-                                    BorderThickness="1" CornerRadius="10" Padding="4"
+                                    BorderThickness="1" CornerRadius="{StaticResource DesignControlRadius}" Padding="4"
                                     MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
                                 <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto"
                                               HorizontalScrollBarVisibility="Disabled">
@@ -309,9 +277,6 @@
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="SelectedIndex" Value="-1">
-                            <Setter TargetName="Selection" Property="Visibility" Value="Collapsed"/>
-                        </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter TargetName="SelectToggle" Property="BorderBrush" Value="{StaticResource DesignFocusBrush}"/>
                         </Trigger>
@@ -328,7 +293,7 @@
     <Style x:Key="DesignShortcutInput" TargetType="TextBox">
         <Setter Property="FontFamily" Value="{StaticResource DesignFontFamily}"/>
         <Setter Property="FontSize" Value="{StaticResource DesignCaptionSize}"/>
-        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="MinHeight" Value="{StaticResource DesignControlHeight}"/>
         <Setter Property="Padding" Value="{StaticResource DesignControlPadding}"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -362,14 +327,14 @@
     </Style>
 
     <Style x:Key="DesignSwitch" TargetType="CheckBox">
-        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="MinHeight" Value="{StaticResource DesignControlHeight}"/>
         <Setter Property="MinWidth" Value="44"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <Border BorderBrush="Transparent" BorderThickness="2" CornerRadius="12" Padding="2" Background="Transparent">
-                        <Border x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{StaticResource DesignSwitchTrackBrush}"
+                        <Border x:Name="Track" Width="36" Height="20" CornerRadius="{StaticResource DesignControlRadius}" Background="{StaticResource DesignSwitchTrackBrush}"
                                 BorderBrush="{StaticResource DesignSwitchBorderBrush}" BorderThickness="1"
                                 HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Ellipse x:Name="Thumb" Width="16" Height="16" Margin="1,0" HorizontalAlignment="Left" Fill="White">

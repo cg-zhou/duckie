@@ -17,7 +17,7 @@ You can change shortcuts in Settings. Duckie also offers volume shortcuts and a 
 
 1. In **Network → Routes**, select **Add** and enter a name, HTTP proxy host and port. Direct is available without setup.
 2. For local forwarding, edit **Duckie** and select a listening port and upstream route. Enable Windows authentication only for trusted upstreams. The default browser-style User-Agent applies to HTTP and CONNECT, leaving requests inside HTTPS tunnels unchanged. Save and select **Start**.
-3. In **Apps**, select a route for Duckie, npm, Yarn or NuGet and select **Apply**. Duckie uses its route for update checks and downloads. Direct clears user-level tool proxy settings. Environment and project overrides may still apply.
+3. In **Apps**, select a route for Duckie, npm, Yarn or NuGet. The change takes effect immediately. Duckie uses its route for update checks and downloads. Direct clears user-level tool proxy settings. Environment and project overrides may still apply.
 4. Route tests use the npm registry. App tests check Duckie updates or the relevant public registry without installing anything.
 
 **When stopping or exiting**, restore tool settings for the built-in proxy, keep them or cancel. If you keep them, start the proxy before using those tools again. Restore external route settings on each app row.
