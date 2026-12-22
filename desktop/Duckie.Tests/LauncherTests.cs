@@ -30,6 +30,12 @@ public class LauncherTests : IDisposable
     }
 
     [Fact]
+    public async Task ScriptInterruptionDoesNotReportFailure()
+    {
+        await LauncherService.RunAsync(Script("exit -1073741510"));
+    }
+
+    [Fact]
     public async Task ScriptReportsExitCodeAndError()
     {
         var item = Script("[Console]::Error.WriteLine('example error')\nexit 27");

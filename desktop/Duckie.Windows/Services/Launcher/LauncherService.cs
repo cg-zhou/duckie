@@ -56,7 +56,8 @@ public class LauncherService : IHotKeyService
         while ((count = await process.StandardError.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
             error.Append(buffer, 0, Math.Min(count, 4096 - error.Length));
         await Task.Run(process.WaitForExit).ConfigureAwait(false);
-        if (process.ExitCode != 0)
+        const int statusControlCExit = unchecked((int)0xC000013A);
+        if (process.ExitCode != 0 && process.ExitCode != statusControlCExit)
             throw new InvalidOperationException(LocKey.Launcher_ScriptFailed.Text(item.Name, process.ExitCode)
                 + Environment.NewLine + error.ToString().Trim());
     }
