@@ -24,9 +24,9 @@ public partial class LauncherView : UserControl
 
     private void Add_Click(object sender, RoutedEventArgs e) => Edit(null);
     private void Edit_Click(object sender, RoutedEventArgs e) => Edit(((LauncherRow)((Button)sender).Tag).Config);
-    private void Run_Click(object sender, RoutedEventArgs e)
+    private async void Run_Click(object sender, RoutedEventArgs e)
     {
-        try { LauncherService.Launch(((LauncherRow)((Button)sender).Tag).Config.Id); }
+        try { await LauncherService.LaunchAsync(((LauncherRow)((Button)sender).Tag).Config.Id); }
         catch (Exception ex) { MessageBox.Show(ex.Message, LocKey.Launcher_LaunchFailed.Text()); }
     }
     private void Delete_Click(object sender, RoutedEventArgs e)

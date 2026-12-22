@@ -13,5 +13,15 @@
             <TextBox x:Name="TargetTextBox" Style="{StaticResource DesignInput}"
                      AutomationProperties.Name="{loc:Localize Launcher_Target}"/>
         </DockPanel>
+        <TextBlock Text="{loc:Localize Launcher_Arguments}" Style="{StaticResource DesignRowTitle}" Margin="0,16,0,8"/>
+        <TextBox x:Name="ArgumentsTextBox" Style="{StaticResource DesignInput}"
+                 AutomationProperties.Name="{loc:Localize Launcher_Arguments}"/>
+        <TextBlock Text="{loc:Localize Launcher_Directory}" Style="{StaticResource DesignRowTitle}" Margin="0,16,0,8"/>
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{loc:Localize Launcher_Browse}" Style="{StaticResource DesignButton}" Margin="8,0,0,0" Click="BrowseDirectory_Click"/>
+            <TextBox x:Name="DirectoryTextBox" Style="{StaticResource DesignInput}"
+                     AutomationProperties.Name="{loc:Localize Launcher_Directory}"/>
+        </DockPanel>
+        <CheckBox x:Name="HideConsoleCheckBox" Margin="0,16,0,0" Content="{loc:Localize Launcher_HideConsole}"/>
     </StackPanel>
 </UserControl>

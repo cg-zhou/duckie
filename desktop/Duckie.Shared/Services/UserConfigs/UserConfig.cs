@@ -24,6 +24,9 @@ public class LauncherConfig
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = "";
     public string Target { get; set; } = "";
+    public string Arguments { get; set; } = "";
+    public string WorkingDirectory { get; set; } = "";
+    public bool HideConsole { get; set; }
 }
 
 [Serializable]

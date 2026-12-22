@@ -158,6 +158,26 @@ public enum LocKey
     [En("Target file")]
     Launcher_Target,
 
+    [Cn("启动参数（可选）")]
+    [En("Arguments (optional)")]
+    Launcher_Arguments,
+
+    [Cn("工作目录（留空使用目标所在目录）")]
+    [En("Working directory (defaults to the target folder)")]
+    Launcher_Directory,
+
+    [Cn("隐藏终端窗口")]
+    [En("Hide console window")]
+    Launcher_HideConsole,
+
+    [Cn("请选择存在的工作目录或留空。")]
+    [En("Choose an existing working directory or leave it blank.")]
+    Launcher_InvalidDirectory,
+
+    [Cn("{0} 执行失败，退出码为 {1}。")]
+    [En("{0} failed with exit code {1}.")]
+    Launcher_ScriptFailed,
+
     [Cn("浏览…")]
     [En("Browse…")]
     Launcher_Browse,
