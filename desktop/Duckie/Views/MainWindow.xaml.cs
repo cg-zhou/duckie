@@ -3,7 +3,7 @@ using Duckie.Shared.Services.UserConfigs;
 using Duckie.Shared.Utils;
 using Duckie.Shared.Utils.Localization;
 using Duckie.Shared.Views;
-using Duckie.Windows;
+using Duckie.Windows.Services.Launcher;
 using Duckie.Views.Controls;
 using Duckie.Views;
 using System.ComponentModel;
@@ -57,7 +57,7 @@ public partial class MainWindow : Window, IMainWindow
 
         InitializeComponent();
 
-        var navViews = ReflectUtils.Get<INavView>(typeof(MainWindow).Assembly, typeof(PacManageNavView).Assembly);
+        var navViews = ReflectUtils.Get<INavView>(typeof(MainWindow).Assembly, typeof(LauncherNavView).Assembly);
         navModels = navViews
             .OrderBy(x => x.NavMenuPosition)
             .ThenBy(x => x.NavMenuOrder)
@@ -168,7 +168,6 @@ public partial class MainWindow : Window, IMainWindow
 
     private void MainWindow_Closing(object sender, CancelEventArgs e)
     {
-        if (Services.ProxyExitGuard.ShuttingDown) return;
         var appSettings = UserConfigService.GetAppSettings();
         
         if (appSettings.MinimizeToTrayOnClose)
@@ -177,6 +176,5 @@ public partial class MainWindow : Window, IMainWindow
             e.Cancel = true;
             Hide();
         }
-        else if (!Services.ProxyExitGuard.Confirm()) e.Cancel = true;
     }
 }

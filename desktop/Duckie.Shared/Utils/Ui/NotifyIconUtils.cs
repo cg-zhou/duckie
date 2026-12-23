@@ -1,7 +1,4 @@
 using Duckie.Shared.Services.UserConfigs;
-using Duckie.Shared.Utils.Drawing;
-using Duckie.Shared.Utils.Drawing.Ico;
-using Duckie.Services.PacManager;
 using Duckie.Shared.Utils.Localization;
 using Duckie.Shared.Views;
 using Duckie.Utils.Registry;
@@ -54,20 +51,7 @@ public class NotifyIconUtils
         });
     }
 
-    public static void SetIcoBage(Color color)
-    {
-        if (AppUtils.TryGetEmbeddedResource(icoEmbeddedResourceName, out var stream))
-        {
-            var images = IcoUtils.ParseIco(stream);
-            var image = images.Select(x => x.Value).OrderByDescending(x => x.Width).FirstOrDefault();
-            LogoUtils.DrawBadge(image, color);
-
-            var icon = image.ToIco();
-            SetIcon(icon.ToStream());
-        }
-    }
-
-    public static void ResetIco()
+    private static void ResetIco()
     {
         if (AppUtils.TryGetEmbeddedResource(icoEmbeddedResourceName, out var stream))
         {
@@ -127,22 +111,6 @@ public class NotifyIconUtils
             UiUtils.BeginInvoke(() => (AppEnv.MainWindow as IMainWindow)?.ShowSystemShortcuts()));
         items.Add(shortcuts);
 
-        var pacMenuItem = new ToolStripMenuItem(LocKey.Tray_SetPac.Text());
-        var currentPacUri = RegistryUtils.Pac.Get();
-        pacMenuItem.DropDownItems.Add(new ToolStripMenuItem(LocKey.Tray_None.Text(), null, (s, e) => ApplyPac(null))
-        {
-            Checked = string.IsNullOrWhiteSpace(currentPacUri)
-        });
-        foreach (var pac in PacManagerService.GetAllPacConfigs())
-        {
-            var selectedPac = pac;
-            pacMenuItem.DropDownItems.Add(new ToolStripMenuItem(selectedPac.Name, null, (s, e) => ApplyPac(selectedPac))
-            {
-                Checked = string.Equals(currentPacUri, selectedPac.Uri, StringComparison.OrdinalIgnoreCase)
-            });
-        }
-        items.Add(pacMenuItem);
-
         var isChecked = RegistryUtils.StartUp.Get();
         items.Add(new ToolStripMenuItem(LocKey.Tray_LaunchOnStartup.Text(), null, (s, e) =>
         {
@@ -173,14 +141,5 @@ public class NotifyIconUtils
         items.Add(languageMenuItem);
 
         items.Add(new ToolStripMenuItem(LocKey.Tray_Exit.Text(), null, (s, e) => requestExit()));
-    }
-
-    private static void ApplyPac(Duckie.Shared.Services.UserConfigs.PacConfig pac)
-    {
-        if (!PacManagerService.ApplyPacConfig(pac))
-        {
-            UiUtils.Error(LocKey.Tray_FailedToApplyPac.Text());
-        }
-        RefreshContextMenu();
     }
 }

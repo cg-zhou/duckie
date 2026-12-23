@@ -4,10 +4,32 @@ namespace Duckie.Shared.Services.UserConfigs;
 public class UserConfig
 {
     public string[] SystemFavorites { get; set; }
-    public PacConfig[] Pacs { get; set; } = [];
     public string Language { get; set; } = "en-US";
     public AppSettings App { get; set; } = new AppSettings();
-    public NetworkSettings Network { get; set; } = new NetworkSettings();
+    // Read the selected external route from pre-0.17 profiles only.
+    [System.Xml.Serialization.XmlAnyElement("Network")]
+    public System.Xml.XmlElement LegacyNetwork
+    {
+        get => null;
+        set
+        {
+            var id = value?["AppRoute"]?.InnerText;
+            if (string.IsNullOrEmpty(id) || id is "system" or "local") return;
+            if (id == "direct") UpdateProxy = "direct";
+            else
+                foreach (System.Xml.XmlElement route in value.SelectNodes("Routes/NetworkRoute"))
+                    if (route["Id"]?.InnerText == id && IsValidUpdateProxy(route["Address"]?.InnerText))
+                        UpdateProxy = route["Address"].InnerText;
+        }
+    }
+
+    public string UpdateProxy { get; set; } = "";
+
+    public static bool IsValidUpdateProxy(string address) =>
+        address is "" or "direct" ||
+        (Uri.TryCreate(address, UriKind.Absolute, out var uri) &&
+         uri.Scheme == Uri.UriSchemeHttp && uri.Port > 0 && uri.UserInfo.Length == 0 &&
+         uri.PathAndQuery == "/" && uri.Fragment.Length == 0 && !address.Contains("@"));
     public LauncherConfig[] Launchers { get; set; } = [];
     public HotKeyConfig[] HotKeys { get; set; } = [];
 }
@@ -41,26 +63,4 @@ public class AppSettings
     /// 关闭时最小化到托盘
     /// </summary>
     public bool MinimizeToTrayOnClose { get; set; } = false;
-}
-
-[Serializable]
-public class NetworkSettings
-{
-    public const string BrowserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-    public NetworkRoute[] Routes { get; set; } = [];
-    public string AppRoute { get; set; } = "system";
-    public string UpstreamId { get; set; } = "direct";
-    public bool WindowsAuth { get; set; } = true;
-    public bool OverrideAgent { get; set; } = true;
-    public string Agent { get; set; } = BrowserAgent;
-    public int Port { get; set; } = 8200;
-    public bool StartWithDuckie { get; set; }
-}
-[Serializable]
-public class NetworkRoute
-{
-    public string Id { get; set; } = Guid.NewGuid().ToString("N");
-    public string Name { get; set; }
-    public string Address { get; set; }
-    public override string ToString() => Name;
 }

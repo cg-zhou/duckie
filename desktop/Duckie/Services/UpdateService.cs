@@ -1,3 +1,4 @@
+using Duckie.Shared.Services.UserConfigs;
 using Duckie.Shared.Utils;
 using System.Diagnostics;
 using System.IO;
@@ -32,10 +33,19 @@ internal static class UpdateService
         public string Page => ReleasePage;
     }
 
+    internal static HttpClientHandler CreateHandler(string address)
+    {
+        if (!UserConfig.IsValidUpdateProxy(address)) throw new ArgumentException(nameof(address));
+        var handler = new HttpClientHandler { AllowAutoRedirect = false };
+        if (address == "direct") handler.UseProxy = false;
+        else if (address.Length > 0) handler.Proxy = new System.Net.WebProxy(address);
+        return handler;
+    }
+
     private static HttpClient CreateClient()
     {
         // Downloads stay on the official host, including when a server returns a redirect.
-        var client = new HttpClient(NetworkRoutes.Handler(NetworkRoutes.Load())) { Timeout = TimeSpan.FromMinutes(3) };
+        var client = new HttpClient(CreateHandler(UserConfigService.Get().UpdateProxy)) { Timeout = TimeSpan.FromMinutes(3) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Duckie/" + AppUtils.GetAppVersion());
         client.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
         return client;
@@ -119,7 +129,6 @@ internal static class UpdateService
 
     internal static void Install(string executable)
     {
-        if (!ProxyExitGuard.Confirm()) return;
         var directory = Path.GetDirectoryName(executable);
         var target = CurrentExecutable;
         // Test access before asking the running application to exit. Never request elevation.
@@ -130,7 +139,7 @@ internal static class UpdateService
         File.Copy(target, helper);
         File.WriteAllLines(Path.Combine(directory, "target.txt"), new[] { target, Process.GetCurrentProcess().Id.ToString() });
         Process.Start(new ProcessStartInfo(helper, "--apply-update") { UseShellExecute = false });
-        ProxyExitGuard.Shutdown();
+        Application.Current.Shutdown();
     }
 
     internal static bool RunHelper(string[] args)

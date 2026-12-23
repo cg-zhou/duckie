@@ -27,6 +27,24 @@ public partial class SettingsView : UserControl
 
         // 初始化应用设置
         InitializeAppSettings();
+        ProxyAddress.Text = UserConfigService.Get().UpdateProxy;
+    }
+
+    private void SaveProxy_Click(object sender, RoutedEventArgs e)
+    {
+        var address = ProxyAddress.Text.Trim();
+        if (!UserConfig.IsValidUpdateProxy(address))
+        {
+            MessageBox.Show(LocKey.Settings_UpdateProxyHint.Text(), "Duckie", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ProxyAddress.Focus();
+            return;
+        }
+
+        var config = UserConfigService.Get();
+        config.UpdateProxy = address;
+        UserConfigService.Set(config);
+        ProxyAddress.Text = address;
+        MessageBox.Show(LocKey.Settings_Saved.Text(), "Duckie");
 
     }
 

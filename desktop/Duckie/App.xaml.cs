@@ -1,4 +1,3 @@
-using Duckie.Services.PacManager;
 using Duckie.Services;
 using Duckie.Shared.Services.UserConfigs;
 using Duckie.Shared.Utils.Localization;
@@ -39,26 +38,14 @@ public partial class App : Application
 
         LocUtils.Initialize();
 
-        var networkSettings = NetworkRoutes.Load();
-        if (networkSettings.StartWithDuckie)
-        {
-            try { networkSettings.Start(); }
-            catch (Exception ex) { LocalProxyService.Instance.RecordError(ex.Message); }
-        }
-
         // 创建主窗口
         var mainWindow = new MainWindow();
         MainWindow = mainWindow;
 
-        NotifyIconUtils.Initialize(() =>
-        {
-            if (ProxyExitGuard.Confirm()) ProxyExitGuard.Shutdown();
-        });
+        NotifyIconUtils.Initialize(Shutdown);
         NotifyIconUtils.RefreshContextMenu();
 
         HotKeyManager.RegisterServices();
-
-        PacManagerService.RefreshIconBadge();
 
         // 检查是否启动时最小化
         var appSettings = UserConfigService.GetAppSettings();
@@ -80,7 +67,6 @@ public partial class App : Application
     private void Application_Exit(object sender, ExitEventArgs e)
     {
         if (singleInstance?.IsPrimary == true) NotifyIconUtils.Release();
-        LocalProxyService.Instance.Dispose();
         singleInstance?.Dispose();
     }
 }

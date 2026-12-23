@@ -2,6 +2,22 @@ namespace Duckie.Shared.Utils.Localization;
 
 public enum LocKey
 {
+    [Cn("更新代理")]
+    [En("Update proxy")]
+    Settings_UpdateProxy,
+
+    [Cn("留空使用系统代理，输入 direct 直连，或填写 HTTP 代理地址，例如 http://127.0.0.1:8200。仅用于检查和下载 Duckie 更新。")]
+    [En("Leave blank for the system proxy, enter direct, or use an HTTP proxy such as http://127.0.0.1:8200. Only applies to Duckie updates.")]
+    Settings_UpdateProxyHint,
+
+    [Cn("保存")]
+    [En("Save")]
+    Settings_Save,
+
+    [Cn("已保存")]
+    [En("Saved")]
+    Settings_Saved,
+
     [Cn("系统直达")]
     [En("System shortcuts")]
     Shortcuts_Title,
@@ -45,102 +61,6 @@ public enum LocKey
     [Cn("诊断和维护")]
     [En("Diagnostics and maintenance")]
     Shortcuts_Diagnostics,
-
-    [Cn("网络")]
-    [En("Network")]
-    Network_Title,
-
-    [Cn("应用")]
-    [En("Apps")]
-    Network_Apps,
-
-    [Cn("路由")]
-    [En("Routes")]
-    Network_Routes,
-
-    [Cn("自动选择网络接口")]
-    [En("Automatic network interface")]
-    Network_AutoInterface,
-
-    [Cn("包源未返回预期的 JSON 响应。")]
-    [En("The registry did not return the expected JSON response.")]
-    Forward_UnexpectedResponse,
-
-    [Cn("连接超时")]
-    [En("Connection timed out")]
-    Forward_Timeout,
-
-    [Cn("恢复原配置")]
-    [En("Restore")]
-    Forward_Restore,
-
-    [Cn("刷新配置")]
-    [En("Refresh")]
-    Forward_Refresh,
-
-    [Cn("正在测试…")]
-    [En("Testing…")]
-    Forward_Testing,
-
-    [Cn("全部测试")]
-    [En("Test all")]
-    Forward_TestAll,
-
-    [Cn("设置已保存")]
-    [En("Settings saved")]
-    Forward_Saved,
-
-    [Cn("已恢复原配置")]
-    [En("Original settings restored")]
-    RouteRestored,
-
-    [Cn("路由已删除")]
-    [En("Route deleted")]
-    RouteDeleted,
-
-    [Cn("保存")]
-    [En("Save")]
-    Forward_Save,
-
-    [Cn("随 Duckie 启动代理")]
-    [En("Start forwarding when Duckie starts")]
-    Forward_AutoStart,
-
-    [Cn("上游代理地址")]
-    [En("Upstream HTTP address")]
-    Forward_Upstream,
-
-    [Cn("启动")]
-    [En("Start")]
-    Forward_Start,
-
-    [Cn("停止")]
-    [En("Stop")]
-    Forward_Stop,
-
-    [Cn("测试连接")]
-    [En("Test connection")]
-    Forward_Test,
-
-    [Cn("未启动")]
-    [En("Stopped")]
-    Forward_Stopped,
-
-    [Cn("请先在「路由」中启动 Duckie 内置代理。")]
-    [En("Start the Duckie proxy under Routes first.")]
-    Forward_StartFirst,
-
-    [Cn("以下工具有 Duckie 保存的代理备份：{0}。\n\n停止转发后，仍指向本地端口的工具将无法通过它联网。要先恢复原配置吗？\n\n是：恢复并继续　否：保留配置并继续　取消：返回")]
-    [En("Duckie has saved proxy settings for {0}.\n\nTools using the local port may lose connectivity when forwarding stops. Restore their original settings first?\n\nYes: restore and continue. No: keep settings and continue. Cancel: go back.")]
-    Forward_ConfirmStop,
-
-    [Cn("无法安全恢复代理配置，操作已取消。请在网络页面检查配置。")]
-    [En("Could not safely restore the proxy settings. Operation cancelled. Review Network settings.")]
-    Forward_RestoreFailed,
-
-    [Cn("连接测试成功")]
-    [En("Connection test succeeded")]
-    Forward_Ready,
 
     [Cn("运行")]
     [En("Run")]
@@ -309,18 +229,6 @@ public enum LocKey
     AppSubtitle,
 
     // Tray menu
-    [Cn("设置 PAC")]
-    [En("Set PAC")]
-    Tray_SetPac,
-
-    [Cn("无")]
-    [En("None")]
-    Tray_None,
-
-    [Cn("应用 PAC 配置失败")]
-    [En("Failed to apply PAC configuration")]
-    Tray_FailedToApplyPac,
-
     [Cn("开机启动")]
     [En("Launch On Startup")]
     Tray_LaunchOnStartup,
@@ -350,10 +258,6 @@ public enum LocKey
     [En("Quick Launch")]
     Nav_Launcher,
 
-    [Cn("PAC")]
-    [En("PAC")]
-    Nav_PAC,
-
     [Cn("音量")]
     [En("Volume")]
     Nav_VolumeControl,
@@ -371,10 +275,6 @@ public enum LocKey
     Nav_Language,
 
     // Window Titles
-    [Cn("Duckie - PAC管理")]
-    [En("Duckie - PAC Management")]
-    Title_PAC,
-
     [Cn("Duckie - 音量控制")]
     [En("Duckie - Volume Control")]
     Title_VolumeControl,
@@ -395,11 +295,6 @@ public enum LocKey
     [En("Duckie - Settings")]
     Title_Settings,
 
-    // PAC Management
-    [Cn("添加代理")]
-    [En("Add PAC")]
-    Btn_AddPAC,
-
     [Cn("编辑")]
     [En("Edit")]
     Btn_Edit,
@@ -408,23 +303,7 @@ public enum LocKey
     [En("Delete")]
     Btn_Delete,
 
-    [Cn("无代理")]
-    [En("No PAC")]
-    Label_NoPAC,
-
-    [Cn("直接连接")]
-    [En("Direct Connection")]
-    Label_DirectConnection,
-
     // Dialog Titles
-    [Cn("添加PAC配置")]
-    [En("Add PAC Configuration")]
-    Dialog_AddPAC,
-
-    [Cn("编辑PAC配置")]
-    [En("Edit PAC Configuration")]
-    Dialog_EditPAC,
-
     [Cn("语言设置")]
     [En("Language Settings")]
     Dialog_LanguageSettings,
@@ -437,22 +316,6 @@ public enum LocKey
     [Cn("配置名称：")]
     [En("Configuration Name:")]
     Label_ConfigName,
-
-    [Cn("PAC地址：")]
-    [En("PAC URL:")]
-    Label_PACURL,
-
-    [Cn("支持的格式：")]
-    [En("Supported formats:")]
-    Label_SupportedFormats,
-
-    [Cn("• 网络地址：http://example.com/proxy.pac")]
-    [En("• Network URL: http://example.com/proxy.pac")]
-    Label_NetworkURL,
-
-    [Cn("• 本地文件：file:///C:/proxy.pac")]
-    [En("• Local file: file:///C:/proxy.pac")]
-    Label_LocalFile,
 
     [Cn("选择语言：")]
     [En("Select Language:")]
@@ -471,30 +334,6 @@ public enum LocKey
     [En("Ready")]
     Status_Ready,
 
-    [Cn("PAC配置 '{0}' 添加成功")]
-    [En("PAC configuration '{0}' added successfully")]
-    Status_PACAdded,
-
-    [Cn("PAC配置 '{0}' 更新成功")]
-    [En("PAC configuration '{0}' updated successfully")]
-    Status_PACUpdated,
-
-    [Cn("PAC配置 '{0}' 删除成功")]
-    [En("PAC configuration '{0}' deleted successfully")]
-    Status_PACDeleted,
-
-    [Cn("已清除代理")]
-    [En("PAC cleared")]
-    Status_PACCleared,
-
-    [Cn("已切换到：{0}")]
-    [En("Switched to: {0}")]
-    Status_PACSwitch,
-
-    [Cn("代理操作失败：{0}")]
-    [En("PAC operation failed: {0}")]
-    Status_PACFailed,
-
     // Error Messages
     [Cn("警告")]
     [En("Warning")]
@@ -507,22 +346,6 @@ public enum LocKey
     [Cn("异常：{0}")]
     [En("Exception: {0}")]
     Error_Exception,
-
-    [Cn("添加PAC失败。名称或URL可能已存在。")]
-    [En("Failed to add PAC. Name or URL may already exist.")]
-    Error_FailedToAddPAC,
-
-    [Cn("更新PAC配置失败")]
-    [En("Failed to update PAC configuration")]
-    Error_FailedToUpdatePAC,
-
-    [Cn("删除PAC配置失败")]
-    [En("Failed to delete PAC configuration")]
-    Error_FailedToDeletePAC,
-
-    [Cn("加载PAC配置失败")]
-    [En("Failed to load PAC configurations")]
-    Error_FailedToLoadPAC,
 
     // Success Messages
     // Common Buttons
@@ -543,10 +366,6 @@ public enum LocKey
     Btn_No,
 
     // Confirmation Messages
-    [Cn("确定要删除PAC配置 '{0}' 吗？")]
-    [En("Are you sure you want to delete PAC configuration '{0}'?")]
-    Confirm_DeletePAC,
-
     // Version Info
     [Cn("版本 {0}")]
     [En("Version {0}")]
@@ -608,10 +427,6 @@ public enum LocKey
     [En("Not registered; the key combination may be in use")]
     Settings_HotKey_Unregistered,
 
-    [Cn("循环切换快捷键")]
-    [En("Cycle PAC hotkey")]
-    PAC_CycleHotKey,
-
     [Cn("显示／隐藏 Duckie")]
     [En("Show/hide Duckie")]
     HotKey_ToggleWindow,
@@ -619,10 +434,6 @@ public enum LocKey
     [Cn("切换菜单风格")]
     [En("Toggle context menu style")]
     HotKey_ToggleContextMenu,
-
-    [Cn("循环切换 PAC")]
-    [En("Cycle PAC")]
-    HotKey_CyclePac,
 
     [Cn("调小音量")]
     [En("Volume down")]
@@ -660,103 +471,8 @@ public enum LocKey
     [En("Add")]
     Tool_Add,
 
-    [Cn("当前使用")]
-    [En("Active")]
-    PAC_Active,
-
-    [Cn("系统中的其他配置")]
-    [En("Other system configuration")]
-    PAC_External,
-
-    [Cn("不使用 PAC 自动配置")]
-    [En("No automatic PAC configuration")]
-    PAC_DirectDescription,
-
     [Cn("更多操作")]
     [En("More actions")]
     Tool_More,
 
-    [Cn("复制地址")]
-    [En("Copy address")]
-    PAC_CopyAddress,
-
-    [Cn("已复制地址")]
-    [En("Address copied")]
-    PAC_AddressCopied,
-
-    [Cn("系统默认")]
-    [En("System default")]
-    RouteSystem,
-
-    [Cn("请检查名称、主机、端口或上游路由，避免重复或指向自身。")]
-    [En("Check the name, host, port and upstream. Avoid duplicates and loops.")]
-    RouteInvalid,
-
-    [Cn("请先停止相关转发，或将使用此地址的应用及上游切换到其他路由。")]
-    [En("Stop dependent forwarding or switch applications and upstream references to another route first.")]
-    RouteUsed,
-
-    [Cn("删除路由“{0}”？")]
-    [En("Delete route “{0}”?")]
-    RouteDelete,
-
-    [Cn("HTTP 代理主机")]
-    [En("HTTP proxy host")]
-    RouteHost,
-
-    [Cn("端口")]
-    [En("Port")]
-    RoutePort,
-
-    [Cn("使用当前 Windows 凭据向上游代理认证")]
-    [En("Authenticate to the upstream proxy with current Windows credentials")]
-    RouteAuth,
-
-    [Cn("自定义 User-Agent（HTTP 和 CONNECT）")]
-    [En("Override User-Agent for HTTP and CONNECT")]
-    RouteAgent,
-
-    [Cn("上游路由")]
-    [En("Upstream route")]
-    RouteUpstream,
-
-    [Cn("应用")]
-    [En("Apply")]
-    RouteApply,
-
-    [Cn("添加路由")]
-    [En("Add route")]
-    RouteAddTitle,
-
-    [Cn("编辑路由")]
-    [En("Edit route")]
-    RouteEditTitle,
-
-    [Cn("失败")]
-    [En("Failed")]
-    RouteFailed,
-
-    [Cn("测试")]
-    [En("Test")]
-    RouteProbe,
-
-    [Cn("检查和下载更新")]
-    [En("Check for and download updates")]
-    RouteUpdates,
-
-    [Cn("选择路由后立即生效。直连会清除工具的用户级代理，环境变量和项目设置仍可能覆盖它。")]
-    [En("Route changes apply immediately. Direct clears user-level proxy settings. Environment or project settings may override them.")]
-    RouteHint,
-
-    [Cn("运行中")]
-    [En("Running")]
-    RouteRunning,
-
-    [Cn("请先选择路由。")]
-    [En("Choose a route first.")]
-    RouteUnknown,
-
-    [Cn("测试目标为 registry.npmjs.org。请先停止内置代理再修改其配置。")]
-    [En("Tests use registry.npmjs.org. Stop the built-in proxy before editing it.")]
-    RouteTest,
 }

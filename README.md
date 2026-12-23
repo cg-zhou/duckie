@@ -2,39 +2,23 @@
 
 [简体中文](./README.zh-CN.md) · [Download for Windows](https://duckie.cg-zhou.top/#desktop) · [Releases](https://github.com/cg-zhou/duckie/releases) · [Roadmap (Chinese)](./ROADMAP.md)
 
-Duckie lives in the Windows tray. Switch PAC profiles when you get to the office, configure proxies for npm, Yarn and NuGet, or give each of your favorite apps a keyboard shortcut.
+Duckie is a Windows tray utility for system shortcuts, app launching, volume control and context menu switching.
 
 ## Getting started
 
 Extract the ZIP and run `Duckie.exe` on Windows 11 with .NET Framework 4.8. The portable executable is unsigned. Check the ZIP against the SHA-256 checksum on the download page. For updates, open **About → Check for updates**.
 
-- **PAC** · Add a PAC URL. Press `Alt + Shift + 1` by default to cycle through profiles, or select a direct connection.
 - **Quick Launch** · Add an app, try **Run**, then assign a shortcut.
 
 You can change shortcuts in Settings. Duckie also offers volume shortcuts and a choice of Windows 11 context menus. Switching menus prompts you to restart File Explorer.
 
-## Network
+## Update proxy
 
-1. In **Network → Routes**, select **Add** and enter a name, HTTP proxy host and port. Direct is available without setup.
-2. For local forwarding, edit **Duckie** and select a listening port and upstream route. Enable Windows authentication only for trusted upstreams. The default browser-style User-Agent applies to HTTP and CONNECT, leaving requests inside HTTPS tunnels unchanged. Save and select **Start**.
-3. In **Apps**, select a route for Duckie, npm, Yarn or NuGet. The change takes effect immediately. Duckie uses its route for update checks and downloads. Direct clears user-level tool proxy settings. Environment and project overrides may still apply.
-4. Route tests use the npm registry. App tests check Duckie updates or the relevant public registry without installing anything.
+Under **Settings → Update proxy**, save an HTTP proxy such as http://127.0.0.1:8200. Leave it blank for the system proxy or enter direct to connect directly. This only affects Duckie update checks and downloads.
 
-**When stopping or exiting**, restore tool settings for the built-in proxy, keep them or cancel. If you keep them, start the proxy before using those tools again. Restore external route settings on each app row.
+Before upgrading from 0.16 or earlier, restore npm, Yarn and NuGet settings in the old version and disable PAC in Windows if needed. Duckie no longer modifies these settings or runs a local proxy.
 
 ## FAQ
-
-**Why configure npm if my browser works?**
-
-Package managers may use different proxy settings from your browser. Configure only the tools that need forwarding.
-
-**Why can an install fail after a successful test?**
-
-The test checks proxy settings and registry connectivity. Project overrides, private registries and credentials can still affect an install.
-
-**Why did Duckie refuse to restore my settings?**
-
-The proxy entries changed after Duckie wrote them. Back up the current file and review those edits before replacing anything.
 
 **Do I need the app to make an ICO file?**
 

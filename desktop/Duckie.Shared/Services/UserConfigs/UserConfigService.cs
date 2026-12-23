@@ -87,13 +87,6 @@ public class UserConfigService
         }
     }
 
-    public static void Set(PacConfig[] pacs)
-    {
-        var config = Get();
-        config.Pacs = pacs;
-        Set(config);
-    }
-
     public static void SetLanguage(string language)
     {
         var config = Get();

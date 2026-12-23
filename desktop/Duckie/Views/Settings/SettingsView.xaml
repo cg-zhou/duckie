@@ -37,6 +37,17 @@
                         <common:SettingRow Title="{loc:Localize Settings_MinimizeToTrayOnClose}" Description="{loc:Localize Settings_MinimizeToTrayOnClose_Tooltip}">
                             <CheckBox x:Name="MinimizeToTrayOnCloseCheckBox" Style="{StaticResource DesignSwitch}" AutomationProperties.Name="{loc:Localize Settings_MinimizeToTrayOnClose}" Checked="MinimizeToTrayOnCloseCheckBox_Changed" Unchecked="MinimizeToTrayOnCloseCheckBox_Changed" />
                         </common:SettingRow>
+                        <Border Style="{StaticResource DesignDivider}" />
+                        <StackPanel Margin="16,12">
+                            <TextBlock Text="{loc:Localize Settings_UpdateProxy}" />
+                            <TextBlock Text="{loc:Localize Settings_UpdateProxyHint}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Margin="8,0,0,0" Style="{StaticResource DesignQuietButton}"
+                                        Content="{loc:Localize Settings_Save}" Click="SaveProxy_Click" />
+                                <TextBox x:Name="ProxyAddress" Style="{StaticResource DesignInput}"
+                                         AutomationProperties.Name="{loc:Localize Settings_UpdateProxy}" />
+                            </DockPanel>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>

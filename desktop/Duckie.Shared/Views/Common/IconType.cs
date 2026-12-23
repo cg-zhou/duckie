@@ -3,7 +3,6 @@ namespace Duckie.Shared.Views.Common;
 public enum IconType
 {
     Search,
-    Network,
     Information,
     InformationLine,
     AlignJustify,
