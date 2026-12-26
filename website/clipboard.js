@@ -32,14 +32,16 @@ const key = code => (code.length === 11 && code[0] === 'c' ? 'transfers/' : 'pre
 async function admit(env, ip) {
   const path = 'preview/rate/' + await tag(env, 'ip:' + ip);
   for (let i = 0; i < 5; i++) {
-    const current = await requestObject(env, path);
+    const current = await requestObject(env, path).catch(() => null);
+    if (!current) throw Error('quota-read-fetch');
     if (!current.ok && current.status !== 404) throw Error('quota-read-' + current.status);
     const now = Date.now();
-    const saved = current.ok ? await current.json() : [];
+    const saved = current.ok ? await current.json().catch(() => { throw Error('quota-read-data'); }) : [];
     const recent = saved.filter(time => time > now - 3600000);
     if (recent.length >= 10) return false;
     const condition = current.ok ? { 'If-Match': current.headers.get('etag') } : { 'If-None-Match': '*' };
-    const result = await requestObject(env, path, 'PUT', JSON.stringify([...recent, now]), condition);
+    const result = await requestObject(env, path, 'PUT', JSON.stringify([...recent, now]), condition).catch(() => null);
+    if (!result) throw Error('quota-write-fetch');
     if (result.ok) return true;
     if (result.status !== 412 && result.status !== 409) throw Error('quota-write-' + result.status);
   }
@@ -153,6 +155,6 @@ export async function clipboard(request, path, env) {
     if (action === 'upload') return await begin(request, env);
     return await multipart(request, env, action === 'finish');
   } catch (e) {
-    return error(502, /^quota-(read|write)-[0-9]{3}$/.test(e.message) ? e.message : 'storage');
+    return error(502, /^quota-(read|write)-([0-9]{3}|fetch|data)$/.test(e.message) ? e.message : 'storage');
   }
 }
