@@ -1,7 +1,7 @@
 {
   "name": "duckie",
   "entry": "./edge.js",
-  "edgeFunctionFirst": ["/api/ip"],
+  "edgeFunctionFirst": ["/api/ip", "/api/clipboard/upload", "/api/clipboard/get/*"],
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "assets": {

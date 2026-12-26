@@ -28,6 +28,16 @@ ESA Pages 从 `website/esa.jsonc` 读取 `entry` 和 `edgeFunctionFirst`。保�
 
 Vite 本地预览没有 ESA 请求信息，检测会失败。在本目录运行 `node --test test/ip.test.js` 可用模拟请求测试接口。
 
+## 文件互传测试
+
+`/tools/clipboard/` 是独立测试页，暂不在首页展示。浏览器通过同域 `/api/clipboard/` 访问 ESA，函数使用 S3 签名读写私有桶 `duckie-clipboard`。不需要 Cloudflare Worker。测试仅限非敏感文件，单次最多 10 MiB，持码者可在 2 小时内重复下载。
+
+1. 在 Cloudflare R2 创建仅限该桶的 Object Read & Write 凭据，保持公共访问关闭。为 `preview/` 配置 1 天后删除的生命周期规则。
+2. 在 ESA 项目的生产环境配置函数变量 `R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY` 和独立的随机上传口令 `UPLOAD_KEY`。加密存储密钥，重新部署。页面只输入上传口令。
+3. 确保 API 路径不缓存。未配置返回 503，口令错误返回 401，提取码不存在或已过期返回 404，存储请求失败返回 502。
+
+在本目录运行 `node --test`。测试使用模拟 R2；真实传输还需在部署后验证。上传时函数会在内存中读取文件并计算签名。
+
 ## 本地开发
 
 需要 Node.js 22.12+：在本目录运行 `npm ci`、`npm run dev`。开发预览不下载 ZIP，下载按钮指向 GitHub Releases。

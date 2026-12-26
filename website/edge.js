@@ -1,7 +1,11 @@
-// Static misses can also reach this handler. Only /api/ip returns visitor data.
+import { clipboard } from './clipboard.js';
+
 export default {
-  async fetch(request) {
+  async fetch(request, context, env) {
     const { pathname } = new URL(request.url);
+    if (pathname.startsWith('/api/clipboard/')) {
+      return clipboard(request, pathname, env || context?.env || context || {});
+    }
     if (pathname !== '/api/ip') {
       return new Response('404 · 页面不存在', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
