@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的公网 IP — Duckie</title>
+  <meta name="description" content="查看当前网络出口的公网 IP、归属地和运营商。">
+  <link rel="canonical" href="https://duckie.cg-zhou.top/tools/ip/">
+  <link rel="icon" href="/assets/duck.svg">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/assets/duck.svg" width="32" height="32" alt=""><span>Duckie<span class="brand-dot">.</span></span></a>
+      <nav><a href="/#tools">返回网页工具</a></nav>
+    </header>
+    <main>
+      <section aria-labelledby="title">
+        <h1 id="title">我的公网 IP</h1>
+        <div class="address">
+          <strong id="ip" aria-live="polite">检测中…</strong>
+          <button id="copy" disabled>复制</button>
+        </div>
+        <dl>
+          <div><dt>国家 / 地区</dt><dd id="country">—</dd></div>
+          <div><dt>省 / 州</dt><dd id="region">—</dd></div>
+          <div><dt>城市</dt><dd id="city">—</dd></div>
+          <div><dt>运营商</dt><dd id="isp">—</dd></div>
+        </dl>
+        <div class="actions">
+          <button id="refresh">重新检测</button>
+          <span role="status"></span>
+        </div>
+      </section>
+      <p>归属地仅供参考。使用代理或 VPN 时，可能显示出口服务器的 IP。</p>
+      <noscript>请启用 JavaScript 后重新检测。</noscript>
+    </main>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

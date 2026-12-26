@@ -3,6 +3,7 @@
 `duckie.cg-zhou.top` 的工具集网站，使用 web-booster。首页提供在线工具入口与 Windows 桌面客户端下载。
 
 - `/tools/pixel/`：图片色彩、尺寸、旋转与翻转调整，支持 PNG、JPG、WebP、ICO 导出。
+- `/tools/ip/`：查看当前出口 IP、归属地和运营商。仅查询本次请求，无法指定其他 IP。
 
 图片处理工具在浏览器本地运行，包含 ICO 图标导出，无服务端或账户依赖。原始代码位于 `tools/`，由 Vite 多页面构建生成独立入口，兼容 ESA 静态部署。
 
@@ -16,7 +17,16 @@
 | `tools/pixel/` | 图片处理页面、编辑与导出逻辑 |
 | `scripts/prepare.mjs` | 生成素材、站点地图并校验桌面下载文件 |
 | `release.json` | 网站提供的桌面下载版本 |
-| `vite.config.js` | 首页、图片处理及 404 多页面构建入口 |
+| `tools/ip/`、`edge.js` | 我的 IP 页面和 ESA 边缘函数 |
+| `vite.config.js` | 首页、网页工具及 404 多页面构建入口 |
+
+## IP 查询部署
+
+ESA Pages 从 `website/esa.jsonc` 读取 `entry` 和 `edgeFunctionFirst`。保留项目根目录 `website`，通过 Git 构建部署，单独上传 `dist` 不包含边缘函数。无需数据库或密钥。
+
+确认 `/api/ip` 未被强制缓存。部署后访问该路径，应返回 JSON，响应头包含 `Cache-Control: private, no-store`。用两个不同出口的网络打开 `/tools/ip/`，确认重新检测后地址正确。位置和运营商来自 [ESA request.info](https://help.aliyun.com/zh/edge-security-acceleration/esa/user-guide/use-edge-functions-to-obtain-client-information)，缺失时显示破折号。
+
+Vite 本地预览没有 ESA 请求信息，检测会失败。在本目录运行 `node --test test/ip.test.js` 可用模拟请求测试接口。
 
 ## 本地开发
 

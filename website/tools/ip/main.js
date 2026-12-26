@@ -1,0 +1,52 @@
+import '../../src/home.js';
+import './ip.css';
+
+const address = document.querySelector('#ip');
+const copy = document.querySelector('#copy');
+const refresh = document.querySelector('#refresh');
+const status = document.querySelector('[role=status]');
+const fields = document.querySelectorAll('dd');
+
+function countryName(data) {
+  if (Intl.DisplayNames && /^[A-Z]{2}$/.test(data.countryCode)) {
+    return new Intl.DisplayNames('zh-CN', { type: 'region', fallback: 'none' }).of(data.countryCode) || data.country;
+  }
+  return data.country;
+}
+
+async function detect() {
+  refresh.disabled = copy.disabled = true;
+  address.textContent = '检测中…';
+  status.textContent = '';
+  for (const field of fields) field.textContent = '—';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch('/api/ip', { cache: 'no-store', signal: controller.signal });
+    if (!response.ok) throw new Error('IP unavailable');
+    const data = await response.json();
+    if (!data.ip) throw new Error('Missing address');
+    data.country = countryName(data);
+    for (const field of fields) field.textContent = data[field.id] || '—';
+    address.textContent = data.ip;
+    copy.disabled = false;
+  } catch {
+    address.textContent = '检测失败';
+    status.textContent = '请稍后重试';
+  } finally {
+    clearTimeout(timeout);
+    refresh.disabled = false;
+  }
+}
+
+copy.addEventListener('click', async () => {
+  const ip = address.textContent;
+  try {
+    await navigator.clipboard.writeText(ip);
+    if (address.textContent === ip) status.textContent = '已复制';
+  } catch {
+    if (address.textContent === ip) status.textContent = '请选中 IP 手动复制';
+  }
+});
+refresh.addEventListener('click', detect);
+detect();
