@@ -5,7 +5,7 @@ const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Cross-Origin-Resource-Policy': 'same-origin'
 };
-const error = status => new Response(null, { status, headers });
+const error = (status, stage) => new Response(null, { status, headers: stage ? { ...headers, 'X-Transfer-Error': stage } : headers });
 const limit = 100_000_000;
 const chunk = 8_000_000;
 const hours = { a: 2, b: 24, c: 72 };
@@ -33,7 +33,7 @@ async function admit(env, ip) {
   const path = 'preview/rate/' + await tag(env, 'ip:' + ip);
   for (let i = 0; i < 5; i++) {
     const current = await requestObject(env, path);
-    if (!current.ok && current.status !== 404) throw Error('Rate read');
+    if (!current.ok && current.status !== 404) throw Error('quota-read-' + current.status);
     const now = Date.now();
     const saved = current.ok ? await current.json() : [];
     const recent = saved.filter(time => time > now - 3600000);
@@ -41,7 +41,7 @@ async function admit(env, ip) {
     const condition = current.ok ? { 'If-Match': current.headers.get('etag') } : { 'If-None-Match': '*' };
     const result = await requestObject(env, path, 'PUT', JSON.stringify([...recent, now]), condition);
     if (result.ok) return true;
-    if (result.status !== 412 && result.status !== 409) throw Error('Rate write');
+    if (result.status !== 412 && result.status !== 409) throw Error('quota-write-' + result.status);
   }
   return false;
 }
@@ -71,9 +71,9 @@ async function begin(request, env) {
     return saved.ok ? json({ code }) : error(502);
   }
   const start = await requestObject(env, key(code), 'POST', undefined, meta, 'uploads=');
-  if (!start.ok) return error(502);
+  if (!start.ok) return error(502, 'start-' + start.status);
   const id = (await start.text()).match(/<UploadId>([^<]+)<\/UploadId>/)?.[1];
-  if (!id) return error(502);
+  if (!id) return error(502, 'upload-id');
   const token = JSON.stringify({ code, size, id, until: Date.now() + 3600000 });
   return json({ token, signature: await tag(env, 'session:' + token), chunk });
 }
@@ -152,7 +152,7 @@ export async function clipboard(request, path, env) {
     if (match) return await readObject(env, match[2], match[1] === 'info', request);
     if (action === 'upload') return await begin(request, env);
     return await multipart(request, env, action === 'finish');
-  } catch {
-    return error(502);
+  } catch (e) {
+    return error(502, /^quota-(read|write)-[0-9]{3}$/.test(e.message) ? e.message : 'storage');
   }
 }
