@@ -5,6 +5,7 @@ import '../src/tools.css';
 import './clipboard.css';
 import QRCode from './qrcode.js';
 import { send } from './send.js';
+import { download } from './download.js';
 
 (function () {
   let currentLookupInfo = null;
@@ -264,9 +265,26 @@ import { send } from './send.js';
   newTransferButton.addEventListener('click', resetHome);
   lookupBackButton.addEventListener('click', resetHome);
 
-  downloadLink.addEventListener('click', function () {
-    const targetUrl = downloadLink.dataset.downloadUrl;
-    if (targetUrl) window.location.href = targetUrl;
+  downloadLink.addEventListener('click', async function () {
+    const info = currentLookupInfo;
+    if (!info || downloadLink.hasAttribute('disabled')) return;
+    if (info.size <= 4000000) {
+      window.location.href = info.path;
+      return;
+    }
+    setBusy(downloadLink, true, '下载中 0%', '下载文件');
+    try {
+      const blob = await download(info, percent => { downloadLink.textContent = '下载中 ' + percent + '%'; });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = info.name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    } catch {
+      notify('error', '下载中断，请重新下载。');
+    } finally {
+      setBusy(downloadLink, false, '', '下载文件');
+    }
   });
 
   lookupForm.addEventListener('submit', async function (event) {

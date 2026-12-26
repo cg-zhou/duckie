@@ -107,8 +107,15 @@ async function multipart(request, env, finish) {
   return result.ok && (await result.text()).includes('CompleteMultipartUploadResult') ? json({ code }) : error(502);
 }
 
-async function readObject(env, code, info) {
-  const object = await requestObject(env, key(code), info ? 'HEAD' : 'GET');
+async function readObject(env, code, info, request) {
+  const part = new URL(request.url).searchParams.get('part');
+  const range = {};
+  if (!info && part !== null) {
+    if (!/^(?:[0-9]|1[0-9]|2[0-4])$/.test(part)) return error(400);
+    const start = Number(part) * 4000000;
+    range.Range = 'bytes=' + start + '-' + (start + 3999999);
+  }
+  const object = await requestObject(env, key(code), info ? 'HEAD' : 'GET', undefined, range);
   if (!object.ok) return error(object.status === 404 ? 404 : 502);
   const uploaded = Date.parse(object.headers.get('Last-Modified'));
   const expiryDate = uploaded + (code.length === 12 ? 2 : hours[code[0]]) * 3600000;
@@ -124,6 +131,7 @@ async function readObject(env, code, info) {
       : size <= chunk && /\.(png|gif|webp|jpe?g)$/i.test(name) ? 'image/preview' : '';
     return json({ fileInfo: { name, size, expiryDate, mimetype, path: '/api/clipboard/get/' + code } });
   }
+  if (range.Range && object.status !== 206) return error(502);
   return new Response(object.body, { headers: {
     ...headers, 'Content-Type': 'application/octet-stream', 'Content-Disposition': disposition
   } });
@@ -141,7 +149,7 @@ export async function clipboard(request, path, env) {
     status: 503, headers: { ...headers, 'X-Config-Required': missing.join(', ') }
   });
   try {
-    if (match) return await readObject(env, match[2], match[1] === 'info');
+    if (match) return await readObject(env, match[2], match[1] === 'info', request);
     if (action === 'upload') return await begin(request, env);
     return await multipart(request, env, action === 'finish');
   } catch {
