@@ -15,7 +15,9 @@ function upload(size, key = 'local') {
 }
 
 test('rejects missing config, unauthorized, oversized and mismatched bodies', async () => {
-  assert.equal((await edge.fetch(upload(2))).status, 503);
+  const unavailable = await edge.fetch(upload(2), {}, { ...env, R2_ACCOUNT_ID: 'invalid' });
+  assert.equal(unavailable.status, 503);
+  assert.equal(unavailable.headers.get('X-Config-Required'), 'R2_ACCOUNT_ID');
   for (const [request, status] of [[upload(2, 'wrong'), 401], [upload(10485761), 413], [upload(3), 400]]) {
     assert.equal((await edge.fetch(request, {}, env)).status, status);
   }

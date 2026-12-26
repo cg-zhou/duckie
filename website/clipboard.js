@@ -7,14 +7,33 @@ const headers = {
 };
 const error = status => new Response(null, { status, headers });
 const limit = 10 * 1024 * 1024;
+const required = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'UPLOAD_KEY'];
+
+async function runtimeConfig(env) {
+  if (required.every(key => env[key])) return env;
+  // ESA also exposes function variables through its runtime module.
+  try {
+    const moduleName = 'alibaba:workers';
+    const runtime = await import(/* @vite-ignore */ moduleName);
+    return Object.fromEntries(required.map(key => [key, env[key] || runtime.env?.[key]]));
+  } catch {
+    return env;
+  }
+}
 
 export async function clipboard(request, path, env) {
   const upload = path === '/api/clipboard/upload';
   const match = path.match(/^\/api\/clipboard\/get\/([0-9a-f]{12})$/);
   if (!upload && !match) return error(404);
   if (request.method !== (upload ? 'POST' : 'GET')) return error(405);
-  if (!/^[a-f0-9]{32}$/.test(env.R2_ACCOUNT_ID) || !env.R2_ACCESS_KEY_ID ||
-      !env.R2_SECRET_ACCESS_KEY || !env.UPLOAD_KEY) return error(503);
+  env = await runtimeConfig(env);
+  const missing = required.filter(key => !env[key]);
+  if (env.R2_ACCOUNT_ID && !/^[a-f0-9]{32}$/.test(env.R2_ACCOUNT_ID)) missing.push('R2_ACCOUNT_ID');
+  if (missing.length) {
+    return new Response(null, {
+      status: 503, headers: { ...headers, 'X-Config-Required': missing.join(', ') }
+    });
+  }
 
   try {
     if (upload) {
