@@ -21,7 +21,6 @@ obj
 
 # 本地构建验证输出
 /artifacts/
-/.wrangler/
 
 # Generated website dependencies and deployment output
 /website/node_modules/

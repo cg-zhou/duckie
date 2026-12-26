@@ -1,16 +1,11 @@
-import { clipboard } from './clipboard.js';
-
 export default {
-  async fetch(request, context, env) {
+  async fetch(request) {
     const { pathname } = new URL(request.url);
-    const old = pathname.match(/^\/tools\/(clipboard|pixel|ip)\/?$/);
+    const old = pathname.match(/^\/tools\/(pixel|ip)\/?$/);
     if (old) {
       const url = new URL(request.url);
       url.pathname = '/' + old[1] + '/';
       return Response.redirect(url.href, 308);
-    }
-    if (pathname.startsWith('/api/clipboard/')) {
-      return clipboard(request, pathname, env || context?.env || context || {});
     }
     if (pathname !== '/api/ip') {
       return new Response('404 · 页面不存在', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

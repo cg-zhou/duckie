@@ -28,14 +28,6 @@ ESA Pages 从 `website/esa.jsonc` 读取 `entry` 和 `edgeFunctionFirst`。保�
 
 Vite 本地预览没有 ESA 请求信息，检测会失败。在本目录运行 `node --test test/ip.test.js` 可用模拟请求测试接口。
 
-## 网络剪贴板
-
-`/clipboard/` 支持匿名发送，单文件最多 100 MB（100,000,000 字节），文字最多 100 KB。每个出口 IP 滚动 60 分钟内最多发起 10 次上传，开始后失败也计次。超过 8 MB 使用 R2 分片上传，分片不重复计次。持码者可在 2 小时、24 小时或 3 天内下载。
-
-ESA 生产函数变量为 R2_ACCOUNT_ID、R2_ACCESS_KEY_ID、R2_SECRET_ACCESS_KEY 和 UPLOAD_KEY。最后一项仅在服务端签发分片会话和匿名化 IP，前端无需口令。R2 权限仅限 duckie-clipboard 桶的对象读写，禁止公开访问和 API 缓存。preview/ 保留 1 天，transfers/ 保留 3 天，未完成分片另行清理。取件时按对象写入时间判断有效期。
-
-在本目录运行 node --test。模拟 R2 测试覆盖并发限流、分片和到期。按 IP 限流无法保证全站费用上限。
-
 ## 本地开发
 
 需要 Node.js 22.12+：在本目录运行 `npm ci`、`npm run dev`。开发预览不下载 ZIP，下载按钮指向 GitHub Releases。
