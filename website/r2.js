@@ -45,10 +45,13 @@ async function hmac(key, value) {
   return new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, textEncoder.encode(value)));
 }
 
-export async function requestObject(env, code, body, name) {
+export async function tag(env, value) {
+  return toHex(await hmac(env.UPLOAD_KEY, value));
+}
+
+export async function requestObject(env, key, method = 'GET', body, extra = {}, query = '') {
   const { R2_ACCOUNT_ID: account, R2_ACCESS_KEY_ID: accessKeyId, R2_SECRET_ACCESS_KEY: secretAccessKey } = env;
-  const method = body ? 'PUT' : 'GET';
-  const url = new URL('https://' + account + '.r2.cloudflarestorage.com/duckie-clipboard/preview/' + code);
+  const url = new URL('https://' + account + '.r2.cloudflarestorage.com/duckie-clipboard/' + key + (query ? '?' + query : ''));
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
   const dateStamp = amzDate.slice(0, 8);
@@ -62,7 +65,7 @@ export async function requestObject(env, code, body, name) {
   const canonicalRequest = [
     method,
     url.pathname,
-    '',
+    query,
     canonicalHeaders,
     signedHeaders,
     payloadHash
@@ -88,10 +91,6 @@ export async function requestObject(env, code, body, name) {
     'x-amz-date': amzDate
   };
 
-  if (body) {
-    headers['Content-Type'] = 'application/octet-stream';
-    headers['Content-Disposition'] = "attachment; filename*=UTF-8''" + name;
-    headers['If-None-Match'] = '*';
-  }
+  Object.assign(headers, extra);
   return fetch(url.toString(), { method, headers, body, redirect: 'error' });
 }

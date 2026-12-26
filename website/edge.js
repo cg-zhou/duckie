@@ -3,6 +3,12 @@ import { clipboard } from './clipboard.js';
 export default {
   async fetch(request, context, env) {
     const { pathname } = new URL(request.url);
+    const old = pathname.match(/^\/tools\/(clipboard|pixel|ip)\/?$/);
+    if (old) {
+      const url = new URL(request.url);
+      url.pathname = '/' + old[1] + '/';
+      return Response.redirect(url.href, 308);
+    }
     if (pathname.startsWith('/api/clipboard/')) {
       return clipboard(request, pathname, env || context?.env || context || {});
     }

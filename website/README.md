@@ -2,10 +2,10 @@
 
 `duckie.cg-zhou.top` 的工具集网站，使用 web-booster。首页提供在线工具入口与 Windows 桌面客户端下载。
 
-- `/tools/pixel/`：图片色彩、尺寸、旋转与翻转调整，支持 PNG、JPG、WebP、ICO 导出。
-- `/tools/ip/`：查看当前出口 IP、归属地和运营商。仅查询本次请求，无法指定其他 IP。
+- `/pixel/`：图片色彩、尺寸、旋转与翻转调整，支持 PNG、JPG、WebP、ICO 导出。
+- `/ip/`：查看当前出口 IP、归属地和运营商。仅查询本次请求，无法指定其他 IP。
 
-图片处理工具在浏览器本地运行，包含 ICO 图标导出，无服务端或账户依赖。原始代码位于 `tools/`，由 Vite 多页面构建生成独立入口，兼容 ESA 静态部署。
+图片处理工具在浏览器本地运行，包含 ICO 图标导出，无服务端或账户依赖。由 Vite 多页面构建生成独立入口，兼容 ESA 静态部署。
 
 首页上方保留 Windows 桌面客户端下载，下方为在线工具入口。图标制作与图片处理共用一个入口，不再提供独立图标页面。
 
@@ -14,29 +14,27 @@
 | 路径 | 内容 |
 | --- | --- |
 | `index.html`、`src/` | 首页、下载逻辑与共享样式 |
-| `tools/pixel/` | 图片处理页面、编辑与导出逻辑 |
+| `pixel/` | 图片处理页面、编辑与导出逻辑 |
 | `scripts/prepare.mjs` | 生成素材、站点地图并校验桌面下载文件 |
 | `release.json` | 网站提供的桌面下载版本 |
-| `tools/ip/`、`edge.js` | 我的 IP 页面和 ESA 边缘函数 |
+| `ip/`、`edge.js` | 我的 IP 页面和 ESA 边缘函数 |
 | `vite.config.js` | 首页、网页工具及 404 多页面构建入口 |
 
 ## IP 查询部署
 
 ESA Pages 从 `website/esa.jsonc` 读取 `entry` 和 `edgeFunctionFirst`。保留项目根目录 `website`，通过 Git 构建部署，单独上传 `dist` 不包含边缘函数。无需数据库或密钥。
 
-确认 `/api/ip` 未被强制缓存。部署后访问该路径，应返回 JSON，响应头包含 `Cache-Control: private, no-store`。用两个不同出口的网络打开 `/tools/ip/`，确认重新检测后地址正确。位置和运营商来自 [ESA request.info](https://help.aliyun.com/zh/edge-security-acceleration/esa/user-guide/use-edge-functions-to-obtain-client-information)，缺失时显示破折号。
+确认 `/api/ip` 未被强制缓存。部署后访问该路径，应返回 JSON，响应头包含 `Cache-Control: private, no-store`。用两个不同出口的网络打开 `/ip/`，确认重新检测后地址正确。位置和运营商来自 [ESA request.info](https://help.aliyun.com/zh/edge-security-acceleration/esa/user-guide/use-edge-functions-to-obtain-client-information)，缺失时显示破折号。
 
 Vite 本地预览没有 ESA 请求信息，检测会失败。在本目录运行 `node --test test/ip.test.js` 可用模拟请求测试接口。
 
-## 文件互传测试
+## 网络剪贴板
 
-`/tools/clipboard/` 是独立测试页，暂不在首页展示。浏览器通过同域 `/api/clipboard/` 访问 ESA，函数使用 S3 签名读写私有桶 `duckie-clipboard`。不需要 Cloudflare Worker。测试仅限非敏感文件，单次最多 10 MiB，持码者可在 2 小时内重复下载。
+`/clipboard/` 支持匿名发送，单文件最多 100 MB（100,000,000 字节），文字最多 100 KB。每个出口 IP 滚动 60 分钟内最多发起 10 次上传，开始后失败也计次。超过 8 MB 使用 R2 分片上传，分片不重复计次。持码者可在 2 小时、24 小时或 3 天内下载。
 
-1. 在 Cloudflare R2 创建仅限该桶的 Object Read & Write 凭据，保持公共访问关闭。为 `preview/` 配置 1 天后删除的生命周期规则。
-2. 在 ESA 项目的生产环境配置函数变量 `R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY` 和独立的随机上传口令 `UPLOAD_KEY`。加密存储密钥，重新部署。页面只输入上传口令。
-3. 确保 API 路径不缓存。未配置返回 503，口令错误返回 401，提取码不存在或已过期返回 404，存储请求失败返回 502。
+ESA 生产函数变量为 R2_ACCOUNT_ID、R2_ACCESS_KEY_ID、R2_SECRET_ACCESS_KEY 和 UPLOAD_KEY。最后一项仅在服务端签发分片会话和匿名化 IP，前端无需口令。R2 权限仅限 duckie-clipboard 桶的对象读写，禁止公开访问和 API 缓存。preview/ 保留 1 天，transfers/ 保留 3 天，未完成分片另行清理。取件时按对象写入时间判断有效期。
 
-在本目录运行 `node --test`。测试使用模拟 R2；真实传输还需在部署后验证。上传时函数会在内存中读取文件并计算签名。
+在本目录运行 node --test。模拟 R2 测试覆盖并发限流、分片和到期。按 IP 限流无法保证全站费用上限。
 
 ## 本地开发
 

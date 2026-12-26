@@ -1,4 +1,4 @@
-import '../../src/home.js';
+import '../src/home.js';
 import './ip.css';
 
 const address = document.querySelector('#ip');

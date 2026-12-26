@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8fafc"><title>网络剪贴板 · Duckie</title>
+<meta name="description" content="跨设备分享文字和文件。"><link rel="canonical" href="https://duckie.cg-zhou.top/clipboard/">
+<link rel="icon" type="image/svg+xml" href="/assets/duck.svg"><meta name="referrer" content="no-referrer"></head>
+<body><div class="page-shell tools-shell"><header class="site-header"><a class="brand" href="/" aria-label="Duckie 首页"><img src="/assets/duck.svg" width="32" height="32" alt=""><span>Duckie<span class="brand-dot">.</span></span></a><nav aria-label="主导航"><a href="/#tools">网页工具</a><a href="/#desktop">Windows 版</a><a href="https://github.com/cg-zhou/duckie">GitHub</a></nav></header>      <main class="tools-content tool-page-content clipboard-content">
+        <div class="tool-page-stage clipboard-stage">
+          <header class="tool-page-hero clipboard-hero">
+            <h1>网络剪贴板</h1>
+            <p>每个 IP 每小时可发送 10 次。持码即可取件，请勿上传敏感内容。</p>
+          </header>
+
+          <section id="clipboard-home" class="clipboard-home">
+            <form id="upload-form" class="tool-page-card clipboard-card clipboard-compose">
+              <div class="clipboard-card-head">
+                <h2>生成取件码</h2>
+              </div>
+
+              <wb-file-picker id="file-picker" size="sm"
+                label="选择或拖入文件"
+                hint="支持 Ctrl+V 粘贴 · 单文件最多 100 MB"
+                change-label="点击此处更换文件"
+              ></wb-file-picker>
+
+              <div class="clipboard-or"><span>或</span></div>
+
+              <label class="clipboard-text-field" for="text-input">
+                <span>粘贴文字</span>
+                <textarea id="text-input" name="userInputText" rows="4" placeholder="输入或粘贴文字…"></textarea>
+              </label>
+
+              <div class="station-send-footer">
+                <wb-select id="expiry-select" name="expiryTime" label="有效时长" value="2hours"><option value="2hours" selected>2 小时</option><option value="1day">24 小时</option><option value="3days">3 天</option></wb-select>
+                <wb-button id="upload-submit" variant="primary">生成取件码</wb-button>
+              </div>
+              <p id="upload-status" class="tool-page-status status-text" aria-live="polite"></p>
+            </form>
+
+            <form id="lookup-form" class="tool-page-card clipboard-receive">
+              <div class="clipboard-receive-copy">
+                <h2>输入取件码</h2>
+              </div>
+              <div class="clipboard-code-action">
+                <input id="code-input" class="station-code-input" type="text" maxlength="12" autocapitalize="off" autocomplete="one-time-code" aria-label="取件码" placeholder="输入取件码">
+                <wb-button id="lookup-submit" variant="primary">取出</wb-button>
+              </div>
+              <p id="lookup-status" class="tool-page-status status-text" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section id="upload-result" class="tool-page-card clipboard-state-card clipboard-success" hidden>
+            <h2>已生成取件码</h2>
+            <strong id="upload-code" class="clipboard-big-code" aria-label="取件码">------</strong>
+            <div id="upload-qrcode" class="clipboard-qrcode" role="img" aria-label="取件链接二维码"></div>
+            <p id="qrcode-status" class="tool-page-status status-text" aria-live="polite"></p>
+            <a id="upload-link" class="clipboard-transfer-link" aria-label="取件链接" hidden></a>
+            <div class="clipboard-state-actions">
+              <wb-button id="copy-code" variant="primary">复制取件码</wb-button>
+              <wb-button id="copy-link">复制链接</wb-button>
+              <wb-button id="new-transfer">继续生成</wb-button>
+            </div>
+            <p id="upload-expiry-label" class="clipboard-state-note">内容将在 2 小时后过期</p>
+          </section>
+
+          <section id="lookup-result-view" class="tool-page-card clipboard-state-card clipboard-result" hidden>
+            <div class="clipboard-result-head">
+              <p class="clipboard-state-eyebrow">取件成功</p>
+              <button id="back-to-home" class="clipboard-text-button" type="button">返回</button>
+            </div>
+            <div id="file-info" class="station-package" hidden>
+              <div class="station-file-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5"/></svg>
+              </div>
+              <p class="station-summary"><strong id="file-name"></strong><span id="file-size"></span><small>有效期至 <strong id="file-expiry-time"></strong></small></p>
+              <div class="station-package-actions"><wb-button id="download-link" variant="primary" hidden>下载文件</wb-button><wb-button id="copy-text" hidden>复制文字</wb-button></div>
+            </div>
+            <pre id="text-preview" class="text-preview" hidden></pre>
+            <img id="image-preview" class="image-preview" hidden alt="取回的图片预览">
+          </section>
+        </div>
+      </main></div><script type="module" src="./clipboard.js"></script></body></html>
