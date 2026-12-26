@@ -22,7 +22,7 @@ Duckie 是 Windows 托盘工具箱，支持系统直达、快捷启动、音量�
 
 **只想做一个 ICO，需要下载吗？**
 
-直接打开[图片工具](https://duckie.cg-zhou.top/tools/pixel/)。缩放、旋转、调色和多尺寸 ICO 导出都在浏览器里完成，图片不会上传。
+直接打开[图片工具](https://duckie.cg-zhou.top/pixel/)。缩放、旋转、调色和多尺寸 ICO 导出都在浏览器里完成，图片不会上传。
 
 [MIT 许可证](./LICENSE)
 

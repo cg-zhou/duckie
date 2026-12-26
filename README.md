@@ -22,7 +22,7 @@ Before upgrading from 0.16 or earlier, restore npm, Yarn and NuGet settings in t
 
 **Do I need the app to make an ICO file?**
 
-Open the [image editor](https://duckie.cg-zhou.top/tools/pixel/) to resize, rotate, adjust colors and export multi-size icons. Images stay in your browser.
+Open the [image editor](https://duckie.cg-zhou.top/pixel/) to resize, rotate, adjust colors and export multi-size icons. Images stay in your browser.
 
 [MIT license](./LICENSE)
 

@@ -96,3 +96,15 @@ test('old tool links preserve query parameters', async () => {
     assert.equal(response.headers.get('Location'), 'https://example.org/' + tool + '/?code=123');
   }
 });
+
+test('a transient gateway failure retries the same part, not admission', async t => {
+  const actions = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    actions.push([url.split('/').pop(), options.headers['X-Part']]);
+    if (actions.length === 1) return Response.json({ token: 'session', signature: 'proof', chunk: 4 });
+    if (actions.length === 2) return new Response(null, { status: 504 });
+    return Response.json({ etag: 'tag', code: 'abc' });
+  });
+  await send(new File(['data'], 'test'), '1day', false, () => {});
+  assert.deepEqual(actions, [['upload', undefined], ['part', '1'], ['part', '1'], ['finish', undefined]]);
+});

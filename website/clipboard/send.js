@@ -2,10 +2,16 @@ function fail(userMessage) {
   throw Object.assign(new Error(userMessage), { userMessage });
 }
 
-async function post(action, headers, body) {
+async function post(action, headers, body, attempt = 0) {
   const response = await fetch('/api/clipboard/' + action, {
     method: 'POST', headers, body
-  });
+  }).catch(() => null);
+  // UploadPart replaces the same numbered part without starting a new transfer.
+  if (action === 'part' && attempt < 3 && (!response || response.status >= 500)) {
+    await new Promise(resolve => setTimeout(resolve, 500 * 2 ** attempt));
+    return post(action, headers, body, attempt + 1);
+  }
+  if (!response) fail('网络连接中断，请稍后再试。');
   if (response.status === 429) fail('这个 IP 在一小时内已发送 10 次，请稍后再试。');
   if (response.status === 413) fail('单个文件不能超过 100 MB。');
   if (!response.ok) fail('上传失败，请稍后再试。');

@@ -71,8 +71,8 @@ import { send } from './send.js';
     const units = ['B', 'KB', 'MB', 'GB', 'TB'];
     let value = bytes;
     let unitIndex = 0;
-    while (value >= 1024 && unitIndex < units.length - 1) {
-      value /= 1024;
+    while (value >= 1000 && unitIndex < units.length - 1) {
+      value /= 1000;
       unitIndex += 1;
     }
     return `${value.toFixed(value >= 100 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
@@ -180,7 +180,6 @@ import { send } from './send.js';
     formData.set('expiryTime', expirySelect.value || '2hours');
     const selectedFile = filePicker.file;
     const hasFile = Boolean(selectedFile);
-    if (selectedFile) formData.set('file', selectedFile);
     const hasText = textInput.value.trim().length > 0;
 
     if (!hasFile && !hasText) {
