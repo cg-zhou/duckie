@@ -29,10 +29,8 @@ test('rejects missing metadata, unsupported methods and unrelated paths', async 
   assert.equal((await lookup({ remote_addr: '192.0.2.1' }, '/missing')).status, 404);
 });
 
-test('legacy tool links redirect to the root and preserve queries', async () => {
-  for (const tool of ['ip', 'pixel']) {
-    const response = await lookup({}, '/tools/' + tool + '/?from=old');
-    assert.equal(response.status, 308);
-    assert.equal(response.headers.get('Location'), 'https://duckie.cg-zhou.top/' + tool + '/?from=old');
-  }
+test('legacy IP links preserve queries', async () => {
+  const response = await lookup({}, '/tools/ip/?from=old');
+  assert.equal(response.status, 308);
+  assert.equal(response.headers.get('Location'), 'https://duckie.cg-zhou.top/ip/?from=old');
 });

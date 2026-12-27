@@ -1,9 +1,8 @@
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    const old = url.pathname.match(/^\/tools\/(pixel|ip)\/?$/);
-    if (old) {
-      url.pathname = '/' + old[1] + '/';
+    if (/^\/tools\/ip\/?$/.test(url.pathname)) {
+      url.pathname = '/ip/';
       return Response.redirect(url.href, 308);
     }
     if (url.pathname !== '/api/ip') {

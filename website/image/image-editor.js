@@ -1,13 +1,16 @@
+import { enableImagePaste } from '../src/image-paste.js';
+import { drawIcon, downloadIcon } from '../src/icon.js';
+
 (function () {
   'use strict';
 
   const DEFAULTS = { hue: 0, saturation: 0, brightness: 0, contrast: 0, grayscale: false, scale: 100, rotation: 0, padding: 0, flipHorizontal: false, flipVertical: false };
   const state = Object.assign({}, DEFAULTS);
-  const filePicker = document.getElementById('pixel-file-picker');
-  const editor = document.getElementById('pixel-editor');
-  const canvas = document.getElementById('pixel-preview');
-  const emptyPreview = document.getElementById('pixel-preview-empty');
-  const status = document.getElementById('pixel-status');
+  const filePicker = document.getElementById('image-file-picker');
+  const editor = document.getElementById('image-editor');
+  const canvas = document.getElementById('image-preview');
+  const emptyPreview = document.getElementById('image-preview-empty');
+  const status = document.getElementById('image-status');
   const exportButtons = Array.from(document.querySelectorAll('[data-export]'));
   const sliders = Array.from(document.querySelectorAll('[data-filter]'));
   let sourceImage = null;
@@ -178,7 +181,7 @@
       input.value = String(state[input.dataset.filter]);
       document.getElementById(input.id + '-value').textContent = input.value;
     });
-    const dimensions = document.getElementById('pixel-dimensions');
+    const dimensions = document.getElementById('image-dimensions');
     if (sourceImage) {
       const w = Math.max(1, Math.round(sourceImage.naturalWidth * state.scale / 100));
       const h = Math.max(1, Math.round(sourceImage.naturalHeight * state.scale / 100));
@@ -190,9 +193,9 @@
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     });
-    document.getElementById('pixel-grayscale').checked = state.grayscale;
-    document.getElementById('pixel-padding').value = state.padding;
-    document.getElementById('pixel-padding-value').textContent = state.padding + '%';
+    document.getElementById('image-grayscale').checked = state.grayscale;
+    document.getElementById('image-padding').value = state.padding;
+    document.getElementById('image-padding-value').textContent = state.padding + '%';
     document.querySelectorAll('[data-scale]').forEach(function (button) {
       const active = Number(button.dataset.scale) === state.scale;
       button.classList.toggle('active', active);
@@ -311,15 +314,7 @@
     }, config.mime, config.quality);
   }
 
-  document.addEventListener('paste', function (event) {
-    if (event.defaultPrevented || filePicker.disabled) return;
-    if (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable]')) return;
-    const file = Array.from(event.clipboardData?.items || [])
-      .filter(function (item) { return item.kind === 'file'; })
-      .map(function (item) { return item.getAsFile(); })
-      .find(function (item) { return item && item.type.startsWith('image/'); });
-    if (file && filePicker.loadFile(file)) event.preventDefault();
-  });
+  enableImagePaste(filePicker);
 
   sliders.forEach(function (input) {
     input.addEventListener('input', function () {
@@ -328,7 +323,7 @@
       requestPreview();
     });
   });
-  document.getElementById('pixel-grayscale').addEventListener('change', function (event) {
+  document.getElementById('image-grayscale').addEventListener('change', function (event) {
     state.grayscale = event.target.checked;
     requestPreview();
   });
@@ -354,7 +349,7 @@
       requestPreview();
     });
   });
-  document.getElementById('pixel-padding').addEventListener('input', function (event) {
+  document.getElementById('image-padding').addEventListener('input', function (event) {
     state.padding = Number(event.target.value);
     updateControls();
     requestPreview();
@@ -375,27 +370,12 @@
       edited.width = Math.round(oriented.width * (1 + state.padding / 50));
       edited.height = Math.round(oriented.height * (1 + state.padding / 50));
       drawImage(edited.getContext('2d'), sourceImage, width, height, edited.width, edited.height, false);
-      const images = [];
-      for (const size of sizes) {
-        const c = document.createElement('canvas'); c.width = c.height = size;
-        const scale = Math.min(size / edited.width, size / edited.height);
-        const w = edited.width * scale, h = edited.height * scale;
-        c.getContext('2d').drawImage(edited, (size-w)/2, (size-h)/2, w, h);
-        const blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
-        if (!blob) throw new Error('PNG conversion failed');
-        images.push({ size, bytes: new Uint8Array(await blob.arrayBuffer()) });
-      }
-      const header = new DataView(new ArrayBuffer(6 + 16 * images.length));
-      header.setUint16(2, 1, true); header.setUint16(4, images.length, true);
-      let offset = header.byteLength;
-      images.forEach((image, index) => { const p = 6 + index * 16; header.setUint8(p, image.size === 256 ? 0 : image.size); header.setUint8(p+1, image.size === 256 ? 0 : image.size); header.setUint16(p+4, 1, true); header.setUint16(p+6, 32, true); header.setUint32(p+8, image.bytes.length, true); header.setUint32(p+12, offset, true); offset += image.bytes.length; });
-      const url = URL.createObjectURL(new Blob([header.buffer, ...images.map(i => i.bytes)], {type:'image/x-icon'}));
-      const a = document.createElement('a'); a.href = url; a.download = (iconName.replace(/\.[^.]+$/, '') || 'icon') + '.ico'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      await downloadIcon(sizes.map(size => drawIcon(edited, size)), iconName);
       document.getElementById('ico-dialog').close(); message.textContent = ''; setStatus('ICO 已生成。');
     } catch (error) { message.textContent = '生成失败，请尝试较小的图片。'; }
     finally { button.disabled = false; filePicker.removeAttribute('disabled'); }
   });
-  document.getElementById('pixel-reset').addEventListener('click', resetAll);
+  document.getElementById('image-reset').addEventListener('click', resetAll);
   exportButtons.forEach(function (button) {
     button.addEventListener('click', function () { exportImage(button.dataset.export); });
   });

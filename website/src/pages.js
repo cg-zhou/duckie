@@ -4,8 +4,12 @@ export const pages = [
     icon: 'M3 12h18 M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18 M12 3q-8 9 0 18 8-9 0-18'
   },
   {
-    id: 'pixel', name: '图像处理',
+    id: 'image', name: '图像处理',
     icon: 'M3 3h18v18H3z M3 17l5-5 4 4 4-5 5 5 M15 7h1v1h-1z'
+  },
+  {
+    id: 'ico', name: '图片转 ICO',
+    icon: 'M4 3h16v18H4z M8 8h8v8H8z'
   },
   {
     id: 'windows', name: 'Windows 版',
