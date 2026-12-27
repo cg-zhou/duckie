@@ -1,7 +1,7 @@
 export function enableImagePaste(filePicker) {
   document.addEventListener('paste', function (event) {
-    if (event.defaultPrevented || filePicker.disabled) return;
-    if (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable]')) return;
+    if (filePicker.closest('[hidden]') || event.defaultPrevented || filePicker.disabled) return;
+    if (event.target instanceof Element && event.target.closest('input:not([type=range]):not([type=checkbox]), textarea, [contenteditable]')) return;
     const file = Array.from(event.clipboardData?.items || [])
       .filter(function (item) { return item.kind === 'file'; })
       .map(function (item) { return item.getAsFile(); })

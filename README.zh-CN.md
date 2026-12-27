@@ -1,6 +1,6 @@
 # Duckie
 
-[English](./README.md) · [下载 Windows 版](https://duckie.cg-zhou.top/#desktop) · [版本记录](https://github.com/cg-zhou/duckie/releases) · [路线图](./ROADMAP.md)
+[English](./README.md) · [下载 Windows 版](https://duckie.cg-zhou.top/windows) · [版本记录](https://github.com/cg-zhou/duckie/releases) · [路线图](./ROADMAP.md)
 
 Duckie 是 Windows 托盘工具箱，支持系统直达、快捷启动、音量控制和右键菜单切换。
 
@@ -22,7 +22,7 @@ Duckie 是 Windows 托盘工具箱，支持系统直达、快捷启动、音量�
 
 **只想做一个 ICO，需要下载吗？**
 
-直接打开[图片转 ICO](https://duckie.cg-zhou.top/ico/)或[图像处理](https://duckie.cg-zhou.top/image/)。缩放、旋转、调色和多尺寸 ICO 导出都在浏览器里完成，图片不会上传。
+直接打开[图片转 ICO](https://duckie.cg-zhou.top/ico)或[图像处理](https://duckie.cg-zhou.top/image)。缩放、旋转、调色和多尺寸 ICO 导出都在浏览器里完成，图片不会上传。
 
 [MIT 许可证](./LICENSE)
 

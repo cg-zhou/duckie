@@ -1,62 +1,62 @@
-import '../src/home.js';
+export { default as view } from './view.js';
 import 'web-booster';
-import '../src/tools.css';
 import './ip.css';
-import '../src/directory.css';
 
-const address = document.querySelector('#ip-result-address');
-const locationInfo = document.querySelector('#location-info');
-const copy = document.querySelector('#copy');
-const refresh = document.querySelector('#refresh');
-const status = document.querySelector('#ip-status');
-const fields = document.querySelectorAll('.ip-detail-item strong');
+export function mount(root) {
+  const address = root.querySelector('#ip-result-address');
+  const locationInfo = root.querySelector('#location-info');
+  const copy = root.querySelector('#copy');
+  const refresh = root.querySelector('#refresh');
+  const status = root.querySelector('#ip-status');
+  const fields = root.querySelectorAll('.ip-detail-item strong');
 
-function countryName(data) {
-  if (Intl.DisplayNames && /^[A-Z]{2}$/.test(data.countryCode)) {
-    return new Intl.DisplayNames('zh-CN', { type: 'region', fallback: 'none' }).of(data.countryCode) || data.country;
-  }
-  return data.country;
-}
-
-async function detect() {
-  refresh.disabled = copy.disabled = true;
-  address.textContent = '检测中…';
-  locationInfo.hidden = true;
-  status.classList.remove('error');
-  status.textContent = '';
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
-  try {
-    const response = await fetch('/api/ip', { cache: 'no-store', signal: controller.signal });
-    if (!response.ok) throw new Error('IP unavailable');
-    const data = await response.json();
-    if (!data.ip) throw new Error('Missing address');
-    data.country = countryName(data);
-    for (const field of fields) {
-      const value = data[field.id.slice(3)];
-      field.textContent = value || '-';
-      if (value) locationInfo.hidden = false;
+  function countryName(data) {
+    if (Intl.DisplayNames && /^[A-Z]{2}$/.test(data.countryCode)) {
+      return new Intl.DisplayNames('zh-CN', { type: 'region', fallback: 'none' }).of(data.countryCode) || data.country;
     }
-    address.textContent = data.ip;
-    copy.disabled = false;
-  } catch {
-    address.textContent = '检测失败';
-    status.classList.add('error');
-    status.textContent = '请稍后重试';
-  } finally {
-    clearTimeout(timeout);
-    refresh.disabled = false;
+    return data.country;
   }
-}
 
-copy.addEventListener('click', async () => {
-  const ip = address.textContent;
-  try {
-    await navigator.clipboard.writeText(ip);
-    if (address.textContent === ip) status.textContent = '已复制';
-  } catch {
-    if (address.textContent === ip) status.textContent = '请选中 IP 手动复制';
+  async function detect() {
+    refresh.disabled = copy.disabled = true;
+    address.textContent = '检测中…';
+    locationInfo.hidden = true;
+    status.classList.remove('error');
+    status.textContent = '';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch('/api/ip', { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error('IP unavailable');
+      const data = await response.json();
+      if (!data.ip) throw new Error('Missing address');
+      data.country = countryName(data);
+      for (const field of fields) {
+        const value = data[field.id.slice(3)];
+        field.textContent = value || '-';
+        if (value) locationInfo.hidden = false;
+      }
+      address.textContent = data.ip;
+      copy.disabled = false;
+    } catch {
+      address.textContent = '检测失败';
+      status.classList.add('error');
+      status.textContent = '请稍后重试';
+    } finally {
+      clearTimeout(timeout);
+      refresh.disabled = false;
+    }
   }
-});
-refresh.addEventListener('click', detect);
-detect();
+
+  copy.addEventListener('click', async () => {
+    const ip = address.textContent;
+    try {
+      await navigator.clipboard.writeText(ip);
+      if (address.textContent === ip) status.textContent = '已复制';
+    } catch {
+      if (address.textContent === ip) status.textContent = '请选中 IP 手动复制';
+    }
+  });
+  refresh.addEventListener('click', detect);
+  detect();
+}

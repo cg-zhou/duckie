@@ -1,18 +1,17 @@
 import { enableImagePaste } from '../src/image-paste.js';
 import { drawIcon, downloadIcon } from '../src/icon.js';
 
-(function () {
-  'use strict';
-
+export function mount(root) {
+  const byId = id => root.querySelector('#' + id);
   const DEFAULTS = { hue: 0, saturation: 0, brightness: 0, contrast: 0, grayscale: false, scale: 100, rotation: 0, padding: 0, flipHorizontal: false, flipVertical: false };
   const state = Object.assign({}, DEFAULTS);
-  const filePicker = document.getElementById('image-file-picker');
-  const editor = document.getElementById('image-editor');
-  const canvas = document.getElementById('image-preview');
-  const emptyPreview = document.getElementById('image-preview-empty');
-  const status = document.getElementById('image-status');
-  const exportButtons = Array.from(document.querySelectorAll('[data-export]'));
-  const sliders = Array.from(document.querySelectorAll('[data-filter]'));
+  const filePicker = byId('image-file-picker');
+  const editor = byId('image-editor');
+  const canvas = byId('image-preview');
+  const emptyPreview = byId('image-preview-empty');
+  const status = byId('image-status');
+  const exportButtons = Array.from(root.querySelectorAll('[data-export]'));
+  const sliders = Array.from(root.querySelectorAll('[data-filter]'));
   let sourceImage = null;
   let originalName = '';
   let renderFrame = 0;
@@ -150,7 +149,7 @@ import { drawIcon, downloadIcon } from '../src/icon.js';
 
   function renderPreview() {
     renderFrame = 0;
-    if (!sourceImage) return;
+    if (!sourceImage || root.hidden) return;
     const oriented = rotatedSize(sourceImage.naturalWidth, sourceImage.naturalHeight);
     const paddingFactor = 1 + state.padding / 100 * 2;
     const previewBox = canvas.parentElement;
@@ -179,24 +178,24 @@ import { drawIcon, downloadIcon } from '../src/icon.js';
   function updateControls() {
     sliders.forEach(function (input) {
       input.value = String(state[input.dataset.filter]);
-      document.getElementById(input.id + '-value').textContent = input.value;
+      byId(input.id + '-value').textContent = input.value;
     });
-    const dimensions = document.getElementById('image-dimensions');
+    const dimensions = byId('image-dimensions');
     if (sourceImage) {
       const w = Math.max(1, Math.round(sourceImage.naturalWidth * state.scale / 100));
       const h = Math.max(1, Math.round(sourceImage.naturalHeight * state.scale / 100));
       const output = rotatedSize(w, h);
       dimensions.textContent = Math.round(output.width * (1 + state.padding / 50)) + ' × ' + Math.round(output.height * (1 + state.padding / 50)) + ' px';
     } else dimensions.textContent = '—';
-    document.querySelectorAll('[data-flip]').forEach(function (button) {
+    root.querySelectorAll('[data-flip]').forEach(function (button) {
       const active = state[button.dataset.flip === 'horizontal' ? 'flipHorizontal' : 'flipVertical'];
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     });
-    document.getElementById('image-grayscale').checked = state.grayscale;
-    document.getElementById('image-padding').value = state.padding;
-    document.getElementById('image-padding-value').textContent = state.padding + '%';
-    document.querySelectorAll('[data-scale]').forEach(function (button) {
+    byId('image-grayscale').checked = state.grayscale;
+    byId('image-padding').value = state.padding;
+    byId('image-padding-value').textContent = state.padding + '%';
+    root.querySelectorAll('[data-scale]').forEach(function (button) {
       const active = Number(button.dataset.scale) === state.scale;
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
@@ -249,7 +248,7 @@ import { drawIcon, downloadIcon } from '../src/icon.js';
       filePicker.focus();
       return;
     }
-    if (format === 'ico') { document.getElementById('ico-dialog').showModal(); return; }
+    if (format === 'ico') { byId('ico-dialog').showModal(); return; }
     const config = {
       png: { mime: 'image/png' },
       jpg: { mime: 'image/jpeg', quality: 0.95 },
@@ -319,29 +318,29 @@ import { drawIcon, downloadIcon } from '../src/icon.js';
   sliders.forEach(function (input) {
     input.addEventListener('input', function () {
       state[input.dataset.filter] = Number(input.value);
-      document.getElementById(input.id + '-value').textContent = input.value;
+      byId(input.id + '-value').textContent = input.value;
       requestPreview();
     });
   });
-  document.getElementById('image-grayscale').addEventListener('change', function (event) {
+  byId('image-grayscale').addEventListener('change', function (event) {
     state.grayscale = event.target.checked;
     requestPreview();
   });
-  document.querySelectorAll('[data-scale]').forEach(function (button) {
+  root.querySelectorAll('[data-scale]').forEach(function (button) {
     button.addEventListener('click', function () {
       state.scale = Number(button.dataset.scale);
       updateControls();
       setStatus('导出尺寸设为原图的 ' + state.scale + '%。');
     });
   });
-  document.querySelectorAll('[data-rotate]').forEach(function (button) {
+  root.querySelectorAll('[data-rotate]').forEach(function (button) {
     button.addEventListener('click', function () {
       state.rotation = (state.rotation + Number(button.dataset.rotate) + 360) % 360;
       updateControls();
       requestPreview();
     });
   });
-  document.querySelectorAll('[data-flip]').forEach(function (button) {
+  root.querySelectorAll('[data-flip]').forEach(function (button) {
     button.addEventListener('click', function () {
       const key = button.dataset.flip === 'horizontal' ? 'flipHorizontal' : 'flipVertical';
       state[key] = !state[key];
@@ -349,14 +348,14 @@ import { drawIcon, downloadIcon } from '../src/icon.js';
       requestPreview();
     });
   });
-  document.getElementById('image-padding').addEventListener('input', function (event) {
+  byId('image-padding').addEventListener('input', function (event) {
     state.padding = Number(event.target.value);
     updateControls();
     requestPreview();
   });
-  document.getElementById('ico-download').addEventListener('click', async function () {
-    const sizes = Array.from(document.querySelectorAll('#ico-dialog input:checked'), input => Number(input.value));
-    const message = document.getElementById('ico-status');
+  byId('ico-download').addEventListener('click', async function () {
+    const sizes = Array.from(root.querySelectorAll('#ico-dialog input:checked'), input => Number(input.value));
+    const message = byId('ico-status');
     if (!sizes.length) { message.textContent = '请至少选择一个尺寸。'; return; }
     if (!sourceImage) { message.textContent = '请先选择图片。'; return; }
     const iconName = originalName;
@@ -371,14 +370,14 @@ import { drawIcon, downloadIcon } from '../src/icon.js';
       edited.height = Math.round(oriented.height * (1 + state.padding / 50));
       drawImage(edited.getContext('2d'), sourceImage, width, height, edited.width, edited.height, false);
       await downloadIcon(sizes.map(size => drawIcon(edited, size)), iconName);
-      document.getElementById('ico-dialog').close(); message.textContent = ''; setStatus('ICO 已生成。');
+      byId('ico-dialog').close(); message.textContent = ''; setStatus('ICO 已生成。');
     } catch (error) { message.textContent = '生成失败，请尝试较小的图片。'; }
     finally { button.disabled = false; filePicker.removeAttribute('disabled'); }
   });
-  document.getElementById('image-reset').addEventListener('click', resetAll);
+  byId('image-reset').addEventListener('click', resetAll);
   exportButtons.forEach(function (button) {
     button.addEventListener('click', function () { exportImage(button.dataset.export); });
   });
-  window.addEventListener('resize', requestPreview);
+  new ResizeObserver(requestPreview).observe(canvas.parentElement);
   updateControls();
-})();
+}

@@ -32,5 +32,5 @@ test('rejects missing metadata, unsupported methods and unrelated paths', async 
 test('legacy IP links preserve queries', async () => {
   const response = await lookup({}, '/tools/ip/?from=old');
   assert.equal(response.status, 308);
-  assert.equal(response.headers.get('Location'), 'https://duckie.cg-zhou.top/ip/?from=old');
+  assert.equal(response.headers.get('Location'), 'https://duckie.cg-zhou.top/ip?from=old');
 });

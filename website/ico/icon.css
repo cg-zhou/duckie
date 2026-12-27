@@ -18,7 +18,7 @@
   cursor: pointer;
 }
 #sizes label:last-child { flex-basis: 256px; min-width: 0; }
-#sizes label:has(:checked) { border-color: #dfb242; }
+#sizes label:has(:checked) { border-color: var(--wb-primary); }
 #sizes canvas {
   max-width: 100%;
   height: auto;
@@ -26,8 +26,6 @@
   background: repeating-conic-gradient(#eef1f5 0 25%, white 0 50%) 0 0 / 16px 16px;
 }
 #sizes span { white-space: nowrap; }
-#sizes input, #padding { accent-color: #986500; }
-#download { border: 0; border-radius: 10px; background: #ffda61; padding: 12px 22px; font-weight: 650; cursor: pointer; }
-#download:disabled { opacity: .5; cursor: default; }
+#sizes input, #padding { accent-color: var(--wb-primary); }
 #status { margin: 12px 0 0; }
 #status:empty { display: none; }

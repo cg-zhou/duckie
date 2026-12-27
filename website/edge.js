@@ -2,7 +2,7 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
     if (/^\/tools\/ip\/?$/.test(url.pathname)) {
-      url.pathname = '/ip/';
+      url.pathname = '/ip';
       return Response.redirect(url.href, 308);
     }
     if (url.pathname !== '/api/ip') {

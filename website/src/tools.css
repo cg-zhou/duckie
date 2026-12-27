@@ -11,7 +11,7 @@
   padding: clamp(18px, 4vw, 42px) 0 72px;
 }
 
-.tool-page-stage [hidden] { display: none !important; }
+.tool-page-stage[hidden], .tool-page-stage [hidden] { display: none !important; }
 
 .tool-page-hero {
   margin-bottom: 22px;
@@ -87,7 +87,6 @@
   .tool-page-hero { text-align: left; }
 }
 
-.tools-shell { width: min(1000px, calc(100% - 32px)); }
 .tool-page-content { background: transparent; }
 .tool-page-stage { width: min(820px, 100%); padding-top: 8px; }
 .site-header nav [aria-current="page"] { color: var(--wb-text); text-decoration: underline; text-underline-offset: .3em; }

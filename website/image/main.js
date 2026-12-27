@@ -1,7 +1,4 @@
-import 'web-booster/styles.css';
-import '../src/directory.css';
+export { default as view } from './view.js';
 import 'web-booster';
-import '../src/home.css';
 import './image.css';
-import './image-editor.js';
-import '../src/tools.css';
+export { mount } from './image-editor.js';

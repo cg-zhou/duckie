@@ -3,13 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IP 查询 · Duckie</title>
-  <link rel="canonical" href="https://duckie.cg-zhou.top/ip/">
-  <script>
-    const windowsLink = ['#desktop', '#changes'].includes(location.hash);
-    location.replace((windowsLink ? '/windows/' : '/ip/') + location.search + (windowsLink ? location.hash : ''));
-  </script>
-  <noscript><meta http-equiv="refresh" content="0;url=/ip/"></noscript>
+  <meta name="theme-color" content="#f8fafc">
+  <title>Duckie</title>
+  <meta name="description" content="IP 查询、图像处理、图片转 ICO 和 Duckie Windows 版。">
+  <link rel="icon" type="image/svg+xml" href="/assets/duck.svg">
 </head>
-<body><a href="/ip/">IP 查询</a></body>
+<body>
+  <div class="page-shell with-nav">
+    <header class="site-header">
+      <a class="brand" data-route href="/ip" aria-label="Duckie IP 查询">
+        <img src="/assets/duck.svg" width="32" height="32" alt="">
+        <span>Duckie<span class="brand-dot">.</span></span>
+      </a>
+      <nav><a href="https://github.com/cg-zhou/duckie">GitHub ↗</a></nav>
+    </header>
+    <div class="workspace">
+      <main class="tool-page-content" tabindex="-1">
+        <noscript>请启用 JavaScript 使用 Duckie 工具。</noscript>
+        <p id="notice" role="status"></p>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
 </html>

@@ -2,33 +2,33 @@
 
 `duckie.cg-zhou.top` 的工具集网站，使用 web-booster。访问根地址自动进入 IP 查询。
 
-- `/image/`：图片色彩、尺寸、旋转与翻转调整，支持 PNG、JPG、WebP、ICO 导出。
-- `/ico/`：调整透明边距、预览并导出多尺寸 ICO 图标。
-- `/ip/`：查看当前出口 IP、归属地和运营商。仅查询本次请求，无法指定其他 IP。
+- `/image`：图片色彩、尺寸、旋转与翻转调整，支持 PNG、JPG、WebP、ICO 导出。
+- `/ico`：调整透明边距、预览并导出多尺寸 ICO 图标。
+- `/ip`：查看当前出口 IP、归属地和运营商。仅查询本次请求，无法指定其他 IP。
 
-图像处理工具在浏览器本地运行，包含 ICO 图标导出，无服务端或账户依赖。由 Vite 多页面构建生成独立入口，兼容 ESA 静态部署。
+图像处理工具在浏览器本地运行，包含 ICO 图标导出，无服务端或账户依赖。Vite 构建单页应用，ESA Pages 通过 singlePageApplication 回退到 index.html。未知路径由前端显示未找到提示，HTTP 状态为 200。
 
-Windows 客户端介绍、下载与更新记录入口位于 /windows/。新增工具时，在 src/pages.js 中登记并创建同名页面目录，构建时自动生成导航、页面入口和站点地图。
+Windows 客户端位于 /windows。各工具按需加载，切换时保留编辑状态，刷新后重置。新增工具时，在 src/pages.js 登记加载函数，在工具模块导出 view 和 mount(root)。导航和站点地图使用同一份配置。
 
 ## 目录
 
 | 路径 | 内容 |
 | --- | --- |
-| `index.html`、`src/` | 根地址跳转、下载逻辑与共享样式 |
+| `index.html`、`src/` | 应用入口、路由、共享样式与图标编码 |
 | `ico/` | 独立图标转换和多尺寸预览 |
 | `image/` | 图像处理页面、编辑与导出逻辑 |
 | `scripts/prepare.mjs` | 生成素材、站点地图并校验桌面下载文件 |
 | `release.json` | 网站提供的桌面下载版本 |
 | `ip/`、`edge.js` | 我的 IP 页面和 ESA 边缘函数 |
-| `vite.config.js` | 根地址跳转、网页工具及 404 多页面构建入口 |
+| `windows/` | Windows 客户端介绍与下载 |
 
 ## IP 查询部署
 
 ESA Pages 从 `website/esa.jsonc` 读取 `entry` 和 `edgeFunctionFirst`。保留项目根目录 `website`，通过 Git 构建部署，单独上传 `dist` 不包含边缘函数。无需数据库或密钥。
 
-确认 `/api/ip` 未被强制缓存。部署后访问该路径，应返回 JSON，响应头包含 `Cache-Control: private, no-store`。用两个不同出口的网络打开 `/ip/`，确认重新检测后地址正确。位置和运营商来自 [ESA request.info](https://help.aliyun.com/zh/edge-security-acceleration/esa/user-guide/use-edge-functions-to-obtain-client-information)，缺失时显示破折号。
+确认 `/api/ip` 未被强制缓存。部署后访问该路径，应返回 JSON，响应头包含 `Cache-Control: private, no-store`。用两个不同出口的网络打开 `/ip`，确认重新检测后地址正确。位置和运营商来自 [ESA request.info](https://help.aliyun.com/zh/edge-security-acceleration/esa/user-guide/use-edge-functions-to-obtain-client-information)，缺失时显示破折号。
 
-Vite 本地预览没有 ESA 请求信息，检测会失败。在本目录运行 `node --test test/ip.test.js` 可用模拟请求测试接口。
+Vite 本地预览没有 ESA 请求信息，检测会失败。在本目录运行 `node --test test/*.test.js` 可用模拟请求测试接口。
 
 ## 本地开发
 
@@ -56,7 +56,7 @@ npm run preview
 3. `esa.jsonc` 已配置项目名 `duckie`、`npm ci`、`npm run build` 和产物目录 `./dist`。
 4. 确认指定的 GitHub Release 已发布，再触发 ESA 部署。构建需要访问 GitHub 下载文件。
 5. 绑定 `duckie.cg-zhou.top`，根据控制台提示配置 DNS 和 HTTPS。
-6. 检查根地址跳转、图像处理页面（含直接访问与刷新）、ZIP 下载、校验文件和 404 页面；文件校验值应与 GitHub Release 一致。
+6. 检查根地址跳转、图像处理页面（含直接访问与刷新）、ZIP 下载、校验文件和 未知路径提示；文件校验值应与 GitHub Release 一致。
 
 无需 KV 或额外下载密钥。当前版随 Pages 分发，历史版本链接到 GitHub Releases。单文件不能超过 25 MB，构建脚本会检查。
 
