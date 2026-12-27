@@ -1,4 +1,6 @@
 import './home.js';
+import './directory.css';
+import './tools.css';
 import './style.css';
 
 try {
@@ -15,8 +17,7 @@ try {
     document.querySelector('#release-history').hidden = false;
     const releaseNote = document.querySelector('#release-note');
     releaseNote.hidden = false;
-    const executable = data.version === '0.14.1' ? ' · EXE 341 KiB' : '';
-    releaseNote.textContent = `v${data.version}${executable} · ZIP ${(data.size / 1024).toFixed(0)} KiB`;
+    releaseNote.textContent = `v${data.version} · ZIP ${(data.size / 1024).toFixed(0)} KiB`;
   }
 } catch {
   // The fallback is an actual releases page, never a broken or placeholder download.

@@ -1,8 +1,14 @@
 body {
+  --wb-font-family: system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
+  --wb-font-family-code: var(--wb-font-family);
   margin: 0;
   background: var(--wb-bg, #f8fafc);
   color: var(--wb-text);
   font-family: var(--wb-font-family);
+}
+
+button, input, select, textarea {
+  font-family: inherit;
 }
 
 .page-shell {
@@ -60,36 +66,6 @@ h1 {
   font-size: 2rem;
   line-height: 1.15;
   letter-spacing: -.045em;
-}
-
-.tool-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  background: var(--wb-panel);
-  border: 1px solid var(--wb-card-border);
-  border-radius: var(--wb-radius-lg);
-}
-
-.tool-list li + li {
-  border-top: 1px solid var(--wb-card-border);
-}
-
-.tool-list a {
-  display: grid;
-  gap: 4px;
-  padding: 14px 16px;
-  border-radius: var(--wb-radius-md);
-}
-
-.tool-list a:hover {
-  background: var(--wb-disabled-bg);
-}
-
-.tool-list span {
-  color: var(--wb-text-muted);
-  font-size: .875rem;
-  line-height: 1.6;
 }
 
 a:focus-visible {

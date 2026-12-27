@@ -1,3 +1,4 @@
+import { pages } from '../src/pages.js';
 import { mkdir, readFile, writeFile, copyFile, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -10,13 +11,12 @@ if (path.dirname(output) !== root || path.basename(output) !== 'public') throw n
 // public/ is entirely generated; original artwork remains outside this directory.
 await rm(output, { recursive: true, force: true });
 await mkdir(path.join(output, 'assets'), { recursive: true });
-for (const name of ['classic.png', 'windows-11.png']) {
-  await copyFile(path.join(repo, 'assets/screenshots/context-menu', name), path.join(output, 'assets', name));
-}
 await copyFile(path.join(repo, 'assets/screenshots/desktop/shortcuts-zh-CN.png'), path.join(output, 'assets/shortcuts.png'));
 await copyFile(path.join(repo, 'desktop/Duckie/EmbeddedResources/duck.svg'), path.join(output, 'assets/duck.svg'));
 await writeFile(path.join(output, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://duckie.cg-zhou.top/sitemap.xml\n');
-await writeFile(path.join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://duckie.cg-zhou.top/</loc></url><url><loc>https://duckie.cg-zhou.top/pixel/</loc></url><url><loc>https://duckie.cg-zhou.top/ip/</loc></url></urlset>');
+const urls = pages.map(page => page.href)
+  .map(href => '<url><loc>https://duckie.cg-zhou.top' + href + '</loc></url>').join('');
+await writeFile(path.join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>');
 
 if (process.argv.includes('--preview')) {
   await writeFile(path.join(output, 'release.json'), JSON.stringify({ available: false }));

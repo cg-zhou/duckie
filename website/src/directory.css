@@ -1,0 +1,48 @@
+.page-shell.with-nav {
+  width: min(910px, calc(100% - 32px));
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 28px;
+}
+
+.workspace aside a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: .92rem;
+}
+
+.workspace aside a + a {
+  margin-top: 4px;
+}
+
+.workspace aside a:hover {
+  background: var(--wb-disabled-bg);
+}
+
+.workspace aside [aria-current] {
+  background: #fff3c5;
+  color: #674200;
+  font-weight: 650;
+}
+
+.workspace details {
+  display: none;
+}
+
+@media (max-width: 840px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .workspace aside > nav { display: none; }
+  .workspace details { display: block; }
+  .workspace summary { cursor: pointer; padding: 8px 0; }
+  .with-nav .site-header { margin-bottom: 12px; }
+}

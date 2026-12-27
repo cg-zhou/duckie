@@ -7,12 +7,12 @@
 .pixel-group h2 { margin: 0 0 14px; color: #334155; font-size: 13px; }
 .pixel-range-row { display: grid; grid-template-columns: 46px minmax(0,1fr) 34px; align-items: center; gap: 8px; min-height: 32px; color: #64748b; font-size: 12px; }
 .pixel-range-row input { width: 100%; margin: 0; accent-color: #475569; touch-action: pan-y; }
-.pixel-range-row output { color: #475569; font: 11px/1 var(--wb-font-family-code,monospace); text-align: right; }
+.pixel-range-row output { color: #475569; font-size: 11px; line-height: 1; text-align: right; }
 .pixel-check-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; color: #64748b; font-size: 12px; }
 .pixel-check-row input { width: 32px; height: 18px; accent-color: #475569; }
 .pixel-section-label { display: block; margin-bottom: 9px; color: #64748b; font-size: 12px; font-weight: 650; }
 .pixel-scale-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 5px; }
-.pixel-scale-grid button,.pixel-transform-actions button,.pixel-reset { min-height: 34px; border: 1px solid #dbe2ea; border-radius: 8px; background: #fff; color: #475569; cursor: pointer; font: 11px/1 var(--wb-font-family,system-ui); }
+.pixel-scale-grid button,.pixel-transform-actions button,.pixel-reset { min-height: 34px; border: 1px solid #dbe2ea; border-radius: 8px; background: #fff; color: #475569; cursor: pointer; font-size: 11px; line-height: 1; }
 .pixel-scale-grid button:hover,.pixel-scale-grid button.active,.pixel-transform-actions button:hover,.pixel-reset:hover { border-color: #94a3b8; background: #f1f5f9; }
 .pixel-scale-grid button.active { color: #1e293b; font-weight: 700; }
 .pixel-transform-actions { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; margin-top: 9px; }

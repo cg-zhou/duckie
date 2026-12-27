@@ -1,46 +1,65 @@
-section {
-  background: #fff;
-  border: 1px solid #e5e8e6;
-  border-radius: 20px;
-  padding: clamp(20px, 5vw, 40px);
-}
-h1, dt, p, [role=status] {
-  color: #525d62;
-  font-size: .9rem;
-  line-height: 1.6;
-  letter-spacing: normal;
-}
-.address, .actions {
+.ip-card { overflow: hidden; }
+
+.ip-actions {
   display: flex;
   align-items: center;
   gap: 12px;
-  flex-wrap: wrap;
+  padding: 14px 20px;
+  border-top: 1px solid #e2e8f0;
 }
-#ip {
-  font: 700 clamp(22px, 5vw, 40px)/1.2 Consolas, monospace;
-  letter-spacing: -.04em;
+
+.ip-result-address {
+  padding: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ip-result-address span,
+.ip-detail-item span {
+  display: block;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.ip-result-address strong {
+  display: block;
+  margin-top: 7px;
   overflow-wrap: anywhere;
-  user-select: all;
+  color: #172033;
+  font-weight: 700;
+  font-size: clamp(22px, 5vw, 30px);
+  line-height: 1.25;
+  letter-spacing: -.025em;
 }
-dl {
+
+.ip-location-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
-  gap: 20px;
-  padding: 24px 0;
-  margin: 28px 0;
-  border-block: 1px solid #e5e8e6;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-dd { margin: 4px 0 0; font-weight: 600; overflow-wrap: anywhere; }
-button {
-  padding: 10px 18px;
-  border: 0;
-  border-radius: 10px;
-  background: #ffdf82;
-  color: #202a30;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+
+.ip-detail-item {
+  min-width: 0;
+  padding: 18px 20px;
+  border-bottom: 1px solid #e2e8f0;
 }
-#refresh { background: #202a30; color: white; }
-button:hover { filter: brightness(.92); }
-button:disabled { opacity: .55; cursor: default; }
+.ip-detail-item:nth-child(odd) { border-right: 1px solid #e2e8f0; }
+.ip-detail-item:nth-last-child(-n + 2) { border-bottom: 0; }
+.ip-detail-item strong {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .ip-location-grid { grid-template-columns: 1fr; }
+  .ip-detail-item,
+  .ip-detail-item:nth-child(odd),
+  .ip-detail-item:nth-last-child(-n + 2) { border-right: 0; border-bottom: 1px solid #e2e8f0; }
+  .ip-detail-item:last-child { border-bottom: 0; }
+}
+
+#copy { float: right; margin-left: 10px; }

@@ -1,24 +1,24 @@
 # Duckie 网站
 
-`duckie.cg-zhou.top` 的工具集网站，使用 web-booster。首页提供在线工具入口与 Windows 桌面客户端下载。
+`duckie.cg-zhou.top` 的工具集网站，使用 web-booster。访问根地址自动进入 IP 查询。
 
 - `/pixel/`：图片色彩、尺寸、旋转与翻转调整，支持 PNG、JPG、WebP、ICO 导出。
 - `/ip/`：查看当前出口 IP、归属地和运营商。仅查询本次请求，无法指定其他 IP。
 
-图片处理工具在浏览器本地运行，包含 ICO 图标导出，无服务端或账户依赖。由 Vite 多页面构建生成独立入口，兼容 ESA 静态部署。
+图像处理工具在浏览器本地运行，包含 ICO 图标导出，无服务端或账户依赖。由 Vite 多页面构建生成独立入口，兼容 ESA 静态部署。
 
-首页上方保留 Windows 桌面客户端下载，下方为在线工具入口。图标制作与图片处理共用一个入口，不再提供独立图标页面。
+Windows 客户端介绍、下载与更新记录入口位于 /windows/。新增工具时，在 src/pages.js 中登记并创建同名页面目录，构建时自动生成导航、页面入口和站点地图。
 
 ## 目录
 
 | 路径 | 内容 |
 | --- | --- |
-| `index.html`、`src/` | 首页、下载逻辑与共享样式 |
-| `pixel/` | 图片处理页面、编辑与导出逻辑 |
+| `index.html`、`src/` | 根地址跳转、下载逻辑与共享样式 |
+| `pixel/` | 图像处理页面、编辑与导出逻辑 |
 | `scripts/prepare.mjs` | 生成素材、站点地图并校验桌面下载文件 |
 | `release.json` | 网站提供的桌面下载版本 |
 | `ip/`、`edge.js` | 我的 IP 页面和 ESA 边缘函数 |
-| `vite.config.js` | 首页、网页工具及 404 多页面构建入口 |
+| `vite.config.js` | 根地址跳转、网页工具及 404 多页面构建入口 |
 
 ## IP 查询部署
 
@@ -54,7 +54,7 @@ npm run preview
 3. `esa.jsonc` 已配置项目名 `duckie`、`npm ci`、`npm run build` 和产物目录 `./dist`。
 4. 确认指定的 GitHub Release 已发布，再触发 ESA 部署。构建需要访问 GitHub 下载文件。
 5. 绑定 `duckie.cg-zhou.top`，根据控制台提示配置 DNS 和 HTTPS。
-6. 检查首页、图片处理页面（含直接访问与刷新）、ZIP 下载、校验文件和 404 页面；文件校验值应与 GitHub Release 一致。
+6. 检查根地址跳转、图像处理页面（含直接访问与刷新）、ZIP 下载、校验文件和 404 页面；文件校验值应与 GitHub Release 一致。
 
 无需 KV 或额外下载密钥。当前版随 Pages 分发，历史版本链接到 GitHub Releases。单文件不能超过 25 MB，构建脚本会检查。
 
