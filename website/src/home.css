@@ -45,6 +45,12 @@ a {
   text-decoration: none;
 }
 
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .site-header nav a:hover {
   text-decoration: underline;
   text-underline-offset: .2em;
