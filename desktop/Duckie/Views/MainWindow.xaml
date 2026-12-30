@@ -35,6 +35,13 @@
                                 <Path Data="{StaticResource NavigationMenu}" StrokeThickness="1.8"
                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Path Data="{StaticResource NavigationMenuArrow}" StrokeThickness="1.8"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round">
+                                    <Path.RenderTransform>
+                                        <ScaleTransform x:Name="MenuArrowScale" CenterX="12"/>
+                                    </Path.RenderTransform>
+                                </Path>
                             </Canvas>
                         </Viewbox>
                     </Button>

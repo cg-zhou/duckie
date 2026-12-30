@@ -41,21 +41,6 @@ public static class ContextMenuUtils
     }
 
     /// <summary>
-    /// Toggle between Windows 10 and Windows 11 context menu styles
-    /// </summary>
-    public static void ToggleContextMenuStyle()
-    {
-        if (IsWindows10ContextMenuEnabled())
-        {
-            SetWindows11ContextMenu();
-        }
-        else
-        {
-            SetWindows10ContextMenu();
-        }
-    }
-
-    /// <summary>
     /// Restart Windows Explorer to apply context menu changes
     /// </summary>
     private static void RestartExplorer()

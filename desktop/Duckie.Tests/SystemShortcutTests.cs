@@ -13,7 +13,7 @@ public class SystemShortcutTests
     {
         var serializer = new XmlSerializer(typeof(UserConfig));
         var legacy = (UserConfig)serializer.Deserialize(new StringReader("<UserConfig/>"));
-        Assert.Equal(new[] { "rundll32.exe", "ncpa.cpl", "eventvwr.msc", "appwiz.cpl" },
+        Assert.Equal(new[] { "rundll32.exe", "ncpa.cpl", "eventvwr.msc", "appwiz.cpl", "firewall.cpl", "taskmgr.exe" },
             SystemShortcut.Favorites(legacy).Select(tool => tool.Target));
         legacy.SystemFavorites = [];
         using var writer = new StringWriter();

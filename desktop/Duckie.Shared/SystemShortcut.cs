@@ -62,7 +62,7 @@ public sealed class SystemShortcut
     {
         // Missing in older profiles. An explicit empty array means the user removed every favorite.
         string[] ids = config.SystemFavorites ??
-            ["rundll32.exe", "ncpa.cpl", "eventvwr.msc", "appwiz.cpl"];
+            ["rundll32.exe", "ncpa.cpl", "eventvwr.msc", "appwiz.cpl", "firewall.cpl", "taskmgr.exe"];
         return ids.Distinct().Select(id => All.FirstOrDefault(tool => tool.Target == id))
             .Where(tool => tool != null).ToArray();
     }

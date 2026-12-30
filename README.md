@@ -14,7 +14,7 @@ You can change shortcuts in Settings. Duckie also offers volume shortcuts and a 
 
 ## Update proxy
 
-Under **Settings → Update proxy**, save an HTTP proxy such as http://127.0.0.1:8200. Leave it blank for the system proxy or enter direct to connect directly. This only affects Duckie update checks and downloads.
+Under **Settings → Update proxy**, enter an HTTP proxy such as http://127.0.0.1:8200 or leave it blank for system settings. Press Enter or move focus away to save. This only affects Duckie update checks and downloads.
 
 Before upgrading from 0.16 or earlier, restore npm, Yarn and NuGet settings in the old version and disable PAC in Windows if needed. Duckie no longer modifies these settings or runs a local proxy.
 

@@ -11,6 +11,8 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace Duckie;
 
@@ -154,6 +156,16 @@ public partial class MainWindow : Window, IMainWindow
     private void ToggleButton_Click(object sender, RoutedEventArgs e)
     {
         _isSidebarCollapsed = !_isSidebarCollapsed;
+        var direction = _isSidebarCollapsed ? -1d : 1d;
+        var previous = MenuArrowScale.ScaleX;
+        MenuArrowScale.ScaleX = direction;
+        MenuArrowScale.BeginAnimation(ScaleTransform.ScaleXProperty, SystemParameters.ClientAreaAnimation
+            ? new DoubleAnimation(previous, direction, TimeSpan.FromMilliseconds(150))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
+                FillBehavior = FillBehavior.Stop
+            }
+            : null);
 
         SidebarColumn.MinWidth = _isSidebarCollapsed ? CollapsedWidth : ExpandedWidth;
         SidebarColumn.Width = _isSidebarCollapsed

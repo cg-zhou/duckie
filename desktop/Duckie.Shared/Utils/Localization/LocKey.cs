@@ -6,17 +6,13 @@ public enum LocKey
     [En("Update proxy")]
     Settings_UpdateProxy,
 
-    [Cn("留空使用系统代理，输入 direct 直连，或填写 HTTP 代理地址，例如 http://127.0.0.1:8200。仅用于检查和下载 Duckie 更新。")]
-    [En("Leave blank for the system proxy, enter direct, or use an HTTP proxy such as http://127.0.0.1:8200. Only applies to Duckie updates.")]
+    [Cn("填写 HTTP 代理地址，留空使用系统设置")]
+    [En("Enter an HTTP proxy or leave blank to use system settings.")]
     Settings_UpdateProxyHint,
 
-    [Cn("保存")]
-    [En("Save")]
-    Settings_Save,
-
-    [Cn("已保存")]
-    [En("Saved")]
-    Settings_Saved,
+    [Cn("请输入有效的 HTTP 代理地址（如 http://127.0.0.1:8200），或留空。已恢复原设置。")]
+    [En("Enter an HTTP proxy such as http://127.0.0.1:8200 or leave blank. The previous setting has been restored.")]
+    Settings_UpdateProxyInvalid,
 
     [Cn("系统直达")]
     [En("System shortcuts")]
@@ -430,10 +426,6 @@ public enum LocKey
     [Cn("显示／隐藏 Duckie")]
     [En("Show/hide Duckie")]
     HotKey_ToggleWindow,
-
-    [Cn("切换菜单风格")]
-    [En("Toggle context menu style")]
-    HotKey_ToggleContextMenu,
 
     [Cn("调小音量")]
     [En("Volume down")]

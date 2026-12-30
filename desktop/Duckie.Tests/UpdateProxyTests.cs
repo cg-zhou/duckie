@@ -10,7 +10,7 @@ public class UpdateProxyTests
 {
     [Theory]
     [InlineData("system", "")]
-    [InlineData("direct", "direct")]
+    [InlineData("direct", "")]
     [InlineData("local", "")]
     [InlineData("office", "http://localhost:8123")]
     [InlineData("missing", "")]
@@ -29,12 +29,19 @@ public class UpdateProxyTests
         Assert.Equal(expected, ((UserConfig)serializer.Deserialize(new StringReader(output.ToString()))).UpdateProxy);
         using var handler = UpdateService.CreateHandler(expected);
         Assert.False(handler.AllowAutoRedirect);
-        Assert.Equal(route != "direct", handler.UseProxy);
+        Assert.True(handler.UseProxy);
         if (route == "office") Assert.Equal(expected, ((System.Net.WebProxy)handler.Proxy).Address.GetLeftPart(UriPartial.Authority));
         else Assert.Null(handler.Proxy);
     }
 
+    [Fact]
+    public void LegacyDirectSettingUsesSystemDefaults()
+    {
+        Assert.Equal("", new UserConfig { UpdateProxy = "direct" }.UpdateProxy);
+    }
+
     [Theory]
+    [InlineData("direct")]
     [InlineData("http://u:p@server")]
     [InlineData("http://server:0")]
     [InlineData("http://server/path")]

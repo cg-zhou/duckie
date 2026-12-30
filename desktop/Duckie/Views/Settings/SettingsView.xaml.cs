@@ -30,22 +30,28 @@ public partial class SettingsView : UserControl
         ProxyAddress.Text = UserConfigService.Get().UpdateProxy;
     }
 
-    private void SaveProxy_Click(object sender, RoutedEventArgs e)
+    private void ProxyAddress_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.Enter) return;
+        e.Handled = true;
+        SaveProxy(sender, e);
+    }
+
+    private void SaveProxy(object sender, RoutedEventArgs e)
     {
         var address = ProxyAddress.Text.Trim();
+        var config = UserConfigService.Get();
+        ProxyAddress.Text = address;
+        if (address == config.UpdateProxy) return;
         if (!UserConfig.IsValidUpdateProxy(address))
         {
-            MessageBox.Show(LocKey.Settings_UpdateProxyHint.Text(), "Duckie", MessageBoxButton.OK, MessageBoxImage.Warning);
-            ProxyAddress.Focus();
+            ProxyAddress.Text = config.UpdateProxy;
+            MessageBox.Show(LocKey.Settings_UpdateProxyInvalid.Text(), "Duckie", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
-        var config = UserConfigService.Get();
         config.UpdateProxy = address;
         UserConfigService.Set(config);
-        ProxyAddress.Text = address;
-        MessageBox.Show(LocKey.Settings_Saved.Text(), "Duckie");
-
     }
 
     private void InitializeLanguageComboBox()

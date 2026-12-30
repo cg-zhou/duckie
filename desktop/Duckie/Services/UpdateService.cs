@@ -37,8 +37,7 @@ internal static class UpdateService
     {
         if (!UserConfig.IsValidUpdateProxy(address)) throw new ArgumentException(nameof(address));
         var handler = new HttpClientHandler { AllowAutoRedirect = false };
-        if (address == "direct") handler.UseProxy = false;
-        else if (address.Length > 0) handler.Proxy = new System.Net.WebProxy(address);
+        if (address.Length > 0) handler.Proxy = new System.Net.WebProxy(address);
         return handler;
     }
 

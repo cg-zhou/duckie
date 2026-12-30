@@ -14,19 +14,22 @@ public class UserConfig
         set
         {
             var id = value?["AppRoute"]?.InnerText;
-            if (string.IsNullOrEmpty(id) || id is "system" or "local") return;
-            if (id == "direct") UpdateProxy = "direct";
-            else
-                foreach (System.Xml.XmlElement route in value.SelectNodes("Routes/NetworkRoute"))
-                    if (route["Id"]?.InnerText == id && IsValidUpdateProxy(route["Address"]?.InnerText))
-                        UpdateProxy = route["Address"].InnerText;
+            if (string.IsNullOrEmpty(id) || id is "system" or "local" or "direct") return;
+            foreach (System.Xml.XmlElement route in value.SelectNodes("Routes/NetworkRoute"))
+                if (route["Id"]?.InnerText == id && IsValidUpdateProxy(route["Address"]?.InnerText))
+                    UpdateProxy = route["Address"].InnerText;
         }
     }
 
-    public string UpdateProxy { get; set; } = "";
+    private string updateProxy = "";
+    public string UpdateProxy
+    {
+        get => updateProxy;
+        set => updateProxy = value is null or "direct" ? "" : value;
+    }
 
     public static bool IsValidUpdateProxy(string address) =>
-        address is "" or "direct" ||
+        address == "" ||
         (Uri.TryCreate(address, UriKind.Absolute, out var uri) &&
          uri.Scheme == Uri.UriSchemeHttp && uri.Port > 0 && uri.UserInfo.Length == 0 &&
          uri.PathAndQuery == "/" && uri.Fragment.Length == 0 && !address.Contains("@"));
