@@ -7,7 +7,13 @@ import { resolveRoute } from './routes.js';
 const main = document.querySelector('main');
 const notice = document.querySelector('#notice');
 main.insertAdjacentHTML('beforebegin', renderDirectory());
-const menu = document.querySelector('aside details');
+const menu = document.querySelector('#tool-drawer');
+document.querySelector('.directory-toggle').addEventListener('click', () => menu.showModal());
+menu.addEventListener('click', event => {
+  if (event.target === menu && event.clientX >= menu.getBoundingClientRect().right) menu.close();
+});
+matchMedia('(max-width: 840px)').addEventListener('change', () => menu.close());
+
 const cache = new Map();
 let navigation = 0;
 let loadingTimer;
@@ -42,7 +48,7 @@ function mountPage({ view, mount }) {
 async function navigate() {
   const current = ++navigation;
   const page = resolveRoute(location);
-  menu.open = false;
+  menu.close();
   for (const dialog of main.querySelectorAll('dialog[open]')) dialog.close();
   clearTimeout(loadingTimer);
   showMessage('');

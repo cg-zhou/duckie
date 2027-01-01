@@ -1,48 +1,86 @@
 .page-shell.with-nav {
-  width: min(910px, calc(100% - 32px));
+  width: min(1080px, calc(100% - 32px));
 }
 
 .workspace {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: 212px minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 48px);
 }
 
-.workspace aside a {
+.directory > nav {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  padding: 6px 20px 8px 4px;
+  border-right: 1px solid var(--wb-card-border);
+}
+
+.directory section + section { margin-top: 26px; }
+
+.directory h2 {
+  margin: 0 0 8px 13px;
+  color: #667487;
+  font-size: .75rem;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+
+.directory a, .directory button {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px;
+  gap: 11px;
+  padding: 0 13px;
+  min-height: 44px;
   border-radius: 10px;
+  color: #39485b;
   font-size: .92rem;
+  font-weight: 500;
+  transition: background-color .15s, color .15s;
 }
 
-.workspace aside a + a {
-  margin-top: 4px;
-}
+.directory a + a { margin-top: 4px; }
+.directory svg { width: 19px; height: 19px; color: #65758a; }
+.directory a:hover, .directory button:hover { background: #eaf0f5; }
 
-.workspace aside a:hover {
-  background: var(--wb-disabled-bg);
-}
-
-.workspace aside [aria-current] {
-  background: #fff3c5;
-  color: #674200;
+.directory a[aria-current] {
+  background: #fff2c2;
+  color: #503812;
   font-weight: 650;
 }
 
-.workspace details {
-  display: none;
+.directory [aria-current] svg { color: #a56506; }
+.directory button { border: 0; background: transparent; cursor: pointer; }
+.directory .directory-toggle { display: none; }
+
+#tool-drawer {
+  box-sizing: border-box;
+  margin: 0;
+  width: min(300px, 85vw);
+  height: 100dvh;
+  max-height: none;
+  padding: 16px;
+  border: 0;
+  background: var(--wb-bg, #f8fafc);
+  color: inherit;
 }
 
-@media (max-width: 840px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
+#tool-drawer::backdrop { background: rgb(15 23 42 / 32%); }
+#tool-drawer form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 12px;
+  margin-bottom: 16px;
+}
 
-  .workspace aside > nav { display: none; }
-  .workspace details { display: block; }
-  .workspace summary { cursor: pointer; padding: 8px 0; }
-  .with-nav .site-header { margin-bottom: 12px; }
+body:has(#tool-drawer[open]) { overflow: hidden; }
+
+@media (max-width: 840px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .directory > nav { display: none; }
+  .directory .directory-toggle { display: flex; padding: 0 6px; gap: 8px; }
+  .with-nav .site-header { margin-bottom: 8px; }
 }

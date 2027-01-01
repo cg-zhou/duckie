@@ -2,25 +2,29 @@ export const pages = [
   {
     id: 'ip',
     name: 'IP 查询',
-    icon: 'M3 12h18 M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18 M12 3q-8 9 0 18 8-9 0-18',
+    group: '网络工具',
+    icon: 'M3 12h18 M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18 M12 3C7 8 7 16 12 21C17 16 17 8 12 3',
     load: () => import('../ip/main.js')
   },
   {
     id: 'image',
     name: '图像处理',
-    icon: 'M3 3h18v18H3z M3 17l5-5 4 4 4-5 5 5 M15 7h1v1h-1z',
+    group: '图像工具',
+    icon: 'M4 7h6m4 0h6M4 17h2m4 0h10M14 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M10 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
     load: () => import('../image/main.js')
   },
   {
     id: 'ico',
     name: '图片转 ICO',
-    icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M4 18l4-4 3 3 5-5 4 4 M9 8a1 1 0 1 0 0 2 1 1 0 1 0 0-2z',
+    group: '图像工具',
+    icon: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M3 17l5-5 4 4 3-3 6 6M17 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
     load: () => import('../ico/main.js')
   },
   {
     id: 'windows',
     name: 'Windows 版',
-    icon: 'M3 4h18v13H3z M12 17v4 M8 21h8',
+    group: '桌面应用',
+    icon: 'M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z',
     load: () => import('../windows/main.js')
   }
 ].map(page => ({ ...page, href: '/' + page.id }));
@@ -30,9 +34,24 @@ function icon(path) {
 }
 
 export function renderDirectory() {
-  const links = pages.map(page => {
-    return `<a href="${page.href}" data-route>${icon(page.icon)}${page.name}</a>`;
-  }).join('\n');
-  const nav = `<nav aria-label="工具导航">${links}</nav>`;
-  return `<aside>${nav}<details><summary>切换工具</summary>${nav}</details></aside>`;
+  const groups = Object.groupBy(pages, page => page.group);
+  const sections = Object.entries(groups).map(([name, items]) => {
+    const links = items.map(page =>
+      `<a href="${page.href}" data-route>${icon(page.icon)}${page.name}</a>`
+    ).join('');
+    return `<section><h2>${name}</h2>${links}</section>`;
+  }).join('');
+  const nav = `<nav aria-label="工具导航">${sections}</nav>`;
+  return `<aside class="directory">
+    ${nav}
+    <button class="directory-toggle" aria-haspopup="dialog" aria-controls="tool-drawer">
+      ${icon('M3 6h18M3 12h18M3 18h18')}切换工具
+    </button>
+    <dialog id="tool-drawer" aria-label="切换工具">
+      <form method="dialog"><strong>切换工具</strong>
+        <button aria-label="关闭菜单">${icon('M6 6l12 12M6 18L18 6')}</button>
+      </form>
+      ${nav}
+    </dialog>
+  </aside>`;
 }
