@@ -22,12 +22,6 @@
 .image-export-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
 .image-status { min-height: 1.3em; margin: 0; font-size: 11px; }
 @media (max-width:560px) { .image-editor { grid-template-columns: 1fr; justify-items: stretch; } .image-controls { width: 100%; } .image-preview-box { width: min(100%,320px); height: auto; aspect-ratio: 4/3; margin: 0 auto; } .image-scale-grid { grid-template-columns: repeat(3,1fr); } .image-export { align-items: stretch; flex-direction: column; } .image-export-buttons { display: grid; grid-template-columns: repeat(3,1fr); } }
-.dialog-actions button { border:1px solid #dbe2ea; border-radius:8px; padding:8px 14px; background:#fff; color:#475569; cursor:pointer; }
-.image-dialog { border:0; border-radius:14px; padding:24px; max-width:min(420px,85vw); box-shadow:0 16px 50px #0003; }
-.image-dialog::backdrop { background:#0f172a88; }
-.image-dialog h2 { margin:0 0 18px; font-size:18px; }
-.ico-sizes { display:grid; grid-template-columns:repeat(2,1fr); gap:12px 25px; }
-.dialog-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
 [hidden] { display:none !important; }
 
 .image-scale-heading { display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:8px; }

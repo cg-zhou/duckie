@@ -1,4 +1,5 @@
 export { default as view } from './view.js';
+import 'web-booster';
 import './style.css';
 
 export async function mount(root) {

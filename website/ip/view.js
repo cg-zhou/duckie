@@ -19,7 +19,7 @@ export default {
       <div class="ip-detail-item"><span>网络服务商</span><strong id="ip-isp">-</strong></div>
     </div>
     <div class="ip-actions">
-      <wb-button id="refresh" size="sm">重新检测</wb-button>
+      <wb-button id="refresh" variant="primary" size="sm">重新检测</wb-button>
       <span id="ip-status" class="tool-page-status" role="status"></span>
     </div>
   </section>`

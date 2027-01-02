@@ -18,7 +18,9 @@ export function mount(root) {
   }
 
   async function detect() {
-    refresh.disabled = copy.disabled = true;
+    if (refresh.hasAttribute('disabled')) return;
+    refresh.setAttribute('disabled', '');
+    copy.setAttribute('disabled', '');
     address.textContent = '检测中…';
     locationInfo.hidden = true;
     status.classList.remove('error');
@@ -37,18 +39,19 @@ export function mount(root) {
         if (value) locationInfo.hidden = false;
       }
       address.textContent = data.ip;
-      copy.disabled = false;
+      copy.removeAttribute('disabled');
     } catch {
       address.textContent = '检测失败';
       status.classList.add('error');
       status.textContent = '请稍后重试';
     } finally {
       clearTimeout(timeout);
-      refresh.disabled = false;
+      refresh.removeAttribute('disabled');
     }
   }
 
   copy.addEventListener('click', async () => {
+    if (copy.hasAttribute('disabled')) return;
     const ip = address.textContent;
     try {
       await navigator.clipboard.writeText(ip);

@@ -6,7 +6,7 @@ export default {
   content: `
   <section class="tool-page-card windows-card" aria-label="Windows 版下载">
     <div class="download-actions" id="changes">
-      <a id="download" href="https://github.com/cg-zhou/duckie/releases">前往 GitHub 下载</a>
+      <wb-button id="download" variant="primary" size="lg" href="https://github.com/cg-zhou/duckie/releases">前往 GitHub 下载</wb-button>
       <span id="release-note" hidden></span>
       <a id="release-history" href="https://github.com/cg-zhou/duckie/releases" hidden>更新记录 ↗</a>
     </div>

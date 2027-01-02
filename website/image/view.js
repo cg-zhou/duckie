@@ -1,6 +1,6 @@
 export default {
   title: '图像处理 · Duckie',
-  description: '调整图片色彩、尺寸和方向，导出 PNG、JPG、WebP 和 ICO。',
+  description: '调整图片色彩、尺寸和方向，导出 PNG、JPG 和 WebP。',
   heading: '图像处理',
   intro: '调整图片色彩、尺寸和方向，并导出为常用格式',
   content: `
@@ -10,7 +10,7 @@ export default {
       hint="支持 Ctrl+V 粘贴图片 · PNG · JPG · WebP · GIF · BMP"
       change-label="点击此处更换图片"
     ></wb-file-picker>
-    <div id="image-editor" class="image-editor" hidden>
+    <div id="image-editor" class="image-editor">
       <section class="image-preview-box" aria-label="图片预览"><span id="image-preview-empty" class="image-preview-empty">图片预览</span><canvas id="image-preview" hidden></canvas></section>
       <div class="image-controls">
         <section class="image-group">
@@ -32,8 +32,7 @@ export default {
         </section>
       </div>
     </div>
-    <div class="image-export"><div><span class="image-section-label">导出格式</span><p id="image-status" class="tool-page-status image-status" aria-live="polite"></p></div><div class="image-export-buttons"><wb-button data-export="png" variant="primary" disabled>导出 PNG</wb-button><wb-button data-export="jpg" disabled>导出 JPG</wb-button><wb-button data-export="webp" disabled>导出 WebP</wb-button><wb-button data-export="ico" disabled>导出 ICO</wb-button></div></div>
+    <div class="image-export"><div><span class="image-section-label">导出格式</span><p id="image-status" class="tool-page-status image-status" aria-live="polite"></p></div><div class="image-export-buttons"><wb-button data-export="png" variant="primary" disabled>导出 PNG</wb-button><wb-button data-export="jpg" disabled>导出 JPG</wb-button><wb-button data-export="webp" disabled>导出 WebP</wb-button></div></div>
   </section>
-  <dialog id="ico-dialog" class="image-dialog"><form method="dialog"><h2>选择 ICO 尺寸</h2><div class="ico-sizes"><label><input type="checkbox" value="16" checked> 16 × 16</label><label><input type="checkbox" value="32" checked> 32 × 32</label><label><input type="checkbox" value="48" checked> 48 × 48</label><label><input type="checkbox" value="64" checked> 64 × 64</label><label><input type="checkbox" value="128" checked> 128 × 128</label><label><input type="checkbox" value="256" checked> 256 × 256</label></div><p id="ico-status" role="status"></p><div class="dialog-actions"><button value="cancel">取消</button><button type="button" id="ico-download">导出 ICO</button></div></form></dialog>
   <p class="tool-page-footnote image-footnote">图片仅在浏览器中处理，不会上传到服务器。GIF 仅处理首帧；JPG 中的透明区域显示为白色</p>`
 };

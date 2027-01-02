@@ -16,18 +16,64 @@ export function mount(root) {
 
   enableImagePaste(picker);
 
-  function render() {
-    root.querySelector('output').value = padding.value + '%';
-    for (const label of sizes.querySelectorAll('label')) {
-      const size = Number(label.querySelector('input').value);
-      label.querySelector('canvas').replaceWith(drawIcon(source, size, Number(padding.value)));
-    }
-    status.textContent = '';
+  const preview = root.querySelector('.icon-preview');
+  const all = root.querySelector('#ico-all');
+  const options = [...sizes.querySelectorAll('input')];
+  let hovered;
+
+  function draw(size) {
+    return drawIcon(source, Number(size), Number(padding.value));
   }
 
+  function showPreview() {
+    const focused = sizes.querySelector('input:focus-visible');
+    for (const input of options) {
+      input.parentElement.classList.toggle('is-previewing', Boolean(source) && input === (hovered || focused));
+    }
+    if (!source) {
+      preview.textContent = '图标预览';
+      return;
+    }
+    const active = hovered || focused || options.findLast(input => input.checked);
+    const size = active?.value || 256;
+    preview.replaceChildren(draw(size));
+    preview.setAttribute('aria-label', `图标预览 ${size} × ${size}`);
+  }
+
+  function render() {
+    const count = options.filter(input => input.checked).length;
+    all.checked = count === options.length;
+    all.indeterminate = count > 0 && !all.checked;
+    download.toggleAttribute('disabled', !source || !count);
+    if (source) status.textContent = count ? '' : '请至少选择一个尺寸。';
+    root.querySelector('output').value = padding.value + '%';
+    showPreview();
+  }
+
+  for (const input of options) {
+    input.parentElement.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      hovered = input;
+      showPreview();
+    });
+  }
+  sizes.addEventListener('pointerleave', () => {
+    if (!hovered) return;
+    hovered = null;
+    showPreview();
+  });
+  sizes.addEventListener('focusin', showPreview);
+  sizes.addEventListener('focusout', showPreview);
+  all.addEventListener('change', () => {
+    for (const input of options) input.checked = all.checked;
+    render();
+  });
+
+  render();
+
   picker.addEventListener('change', event => {
-    controls.hidden = true;
     source = null;
+    render();
     status.textContent = event.detail.file ? '正在读取图片…' : '';
   });
 
@@ -39,20 +85,17 @@ export function mount(root) {
     source = detail.image;
     name = detail.file.name;
     render();
-    controls.hidden = false;
   });
 
   padding.addEventListener('input', render);
-  sizes.addEventListener('change', () => {
-    download.disabled = !sizes.querySelector(':checked');
-    status.textContent = download.disabled ? '请至少选择一个尺寸。' : '';
-  });
+  sizes.addEventListener('change', render);
 
   download.addEventListener('click', async () => {
-    const selected = [...sizes.querySelectorAll(':checked')].map(input => input.closest('label').querySelector('canvas'));
+    if (download.hasAttribute('disabled')) return;
+    const selected = options.filter(input => input.checked).map(input => draw(input.value));
     picker.setAttribute('disabled', '');
     controls.disabled = true;
-    download.disabled = true;
+    download.setAttribute('disabled', '');
     status.textContent = '正在生成…';
     try {
       await downloadIcon(selected, name);
@@ -61,7 +104,7 @@ export function mount(root) {
       status.textContent = '生成失败，请重试。';
     } finally {
       controls.disabled = false;
-      download.disabled = false;
+      download.removeAttribute('disabled');
       picker.removeAttribute('disabled');
     }
   });

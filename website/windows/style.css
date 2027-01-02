@@ -21,18 +21,6 @@
   font-size: .875rem;
 }
 
-#download {
-  padding: 12px 20px;
-  border-radius: 10px;
-  background: #ffda61;
-  color: #332709;
-  font-weight: 650;
-}
-
-#download:hover {
-  background: #ffce35;
-}
-
 #release-history:hover {
   text-decoration: underline;
 }

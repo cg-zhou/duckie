@@ -1,12 +1,10 @@
 import { enableImagePaste } from '../src/image-paste.js';
-import { drawIcon, downloadIcon } from '../src/icon.js';
 
 export function mount(root) {
   const byId = id => root.querySelector('#' + id);
   const DEFAULTS = { hue: 0, saturation: 0, brightness: 0, contrast: 0, grayscale: false, scale: 100, rotation: 0, padding: 0, flipHorizontal: false, flipVertical: false };
   const state = Object.assign({}, DEFAULTS);
   const filePicker = byId('image-file-picker');
-  const editor = byId('image-editor');
   const canvas = byId('image-preview');
   const emptyPreview = byId('image-preview-empty');
   const status = byId('image-status');
@@ -211,7 +209,6 @@ export function mount(root) {
 
   function clearSource() {
     sourceImage = null;
-    editor.hidden = true;
     emptyPreview.hidden = false;
     canvas.hidden = true;
     setExportEnabled(false);
@@ -219,6 +216,7 @@ export function mount(root) {
   }
 
   filePicker.addEventListener('change', function (event) {
+    if (sourceImage) Object.assign(state, DEFAULTS);
     clearSource();
     filePicker.toggleAttribute('aria-busy', Boolean(event.detail.file));
     setStatus(event.detail.file ? '正在读取图片…' : '');
@@ -234,10 +232,10 @@ export function mount(root) {
     }
     sourceImage = image;
     originalName = file.name;
-    editor.hidden = false;
     emptyPreview.hidden = true;
     canvas.hidden = false;
-    resetAll();
+    updateControls();
+    requestPreview();
     setStatus('');
     setExportEnabled(true);
   });
@@ -248,7 +246,6 @@ export function mount(root) {
       filePicker.focus();
       return;
     }
-    if (format === 'ico') { byId('ico-dialog').showModal(); return; }
     const config = {
       png: { mime: 'image/png' },
       jpg: { mime: 'image/jpeg', quality: 0.95 },
@@ -353,30 +350,11 @@ export function mount(root) {
     updateControls();
     requestPreview();
   });
-  byId('ico-download').addEventListener('click', async function () {
-    const sizes = Array.from(root.querySelectorAll('#ico-dialog input:checked'), input => Number(input.value));
-    const message = byId('ico-status');
-    if (!sizes.length) { message.textContent = '请至少选择一个尺寸。'; return; }
-    if (!sourceImage) { message.textContent = '请先选择图片。'; return; }
-    const iconName = originalName;
-    filePicker.setAttribute('disabled', '');
-    const button = this; button.disabled = true; message.textContent = '正在生成…';
-    try {
-      const width = Math.max(1, Math.round(sourceImage.naturalWidth * state.scale / 100));
-      const height = Math.max(1, Math.round(sourceImage.naturalHeight * state.scale / 100));
-      const oriented = rotatedSize(width, height);
-      const edited = document.createElement('canvas');
-      edited.width = Math.round(oriented.width * (1 + state.padding / 50));
-      edited.height = Math.round(oriented.height * (1 + state.padding / 50));
-      drawImage(edited.getContext('2d'), sourceImage, width, height, edited.width, edited.height, false);
-      await downloadIcon(sizes.map(size => drawIcon(edited, size)), iconName);
-      byId('ico-dialog').close(); message.textContent = ''; setStatus('ICO 已生成。');
-    } catch (error) { message.textContent = '生成失败，请尝试较小的图片。'; }
-    finally { button.disabled = false; filePicker.removeAttribute('disabled'); }
-  });
   byId('image-reset').addEventListener('click', resetAll);
   exportButtons.forEach(function (button) {
-    button.addEventListener('click', function () { exportImage(button.dataset.export); });
+    button.addEventListener('click', function () {
+      if (!button.hasAttribute('disabled')) exportImage(button.dataset.export);
+    });
   });
   new ResizeObserver(requestPreview).observe(canvas.parentElement);
   updateControls();

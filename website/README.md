@@ -2,11 +2,11 @@
 
 `duckie.cg-zhou.top` 的工具集网站，使用 web-booster。访问根地址自动进入 IP 查询。
 
-- `/image`：图片色彩、尺寸、旋转与翻转调整，支持 PNG、JPG、WebP、ICO 导出。
+- `/image`：图片色彩、尺寸、旋转与翻转调整，支持 PNG、JPG 和 WebP 导出。
 - `/ico`：调整透明边距、预览并导出多尺寸 ICO 图标。
 - `/ip`：查看当前出口 IP、归属地和运营商。仅查询本次请求，无法指定其他 IP。
 
-图像处理工具在浏览器本地运行，包含 ICO 图标导出，无服务端或账户依赖。Vite 构建单页应用，ESA Pages 通过 singlePageApplication 回退到 index.html。未知路径由前端显示未找到提示，HTTP 状态为 200。
+图像处理和图片转 ICO 工具均在浏览器本地运行，无服务端或账户依赖。Vite 构建单页应用，ESA Pages 通过 singlePageApplication 回退到 index.html。未知路径由前端显示未找到提示，HTTP 状态为 200。
 
 Windows 客户端位于 /windows。各工具按需加载，切换时保留编辑状态，刷新后重置。新增工具时，在 src/pages.js 登记加载函数，在工具模块导出 view 和 mount(root)。导航和站点地图使用同一份配置。
 

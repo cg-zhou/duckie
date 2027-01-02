@@ -1,3 +1,5 @@
+html { scrollbar-gutter: stable; }
+
 body {
   --wb-font-family: system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
   --wb-font-family-code: var(--wb-font-family);
